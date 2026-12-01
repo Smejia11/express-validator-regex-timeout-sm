@@ -231,8 +231,9 @@ describe('express + express-validator integration', () => {
       assert.equal((await request(port, 'POST', '/tags', { tags: ['node', 'express'] })).status, 201);
       const res = await request(port, 'POST', '/tags', { tags: ['node', 'Bad Tag', 42] });
       assert.equal(res.status, 400);
+      // Array elements are validated in parallel, so errors can arrive in any order.
       assert.deepEqual(
-        res.json.errors.map((e) => [e.path, e.msg]),
+        res.json.errors.map((e) => [e.path, e.msg]).sort(),
         [
           ['tags[1]', 'Invalid tag'],
           ['tags[2]', 'Invalid tag'],
