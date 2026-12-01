@@ -70,8 +70,8 @@
   },
   "devDependencies": {
     "eslint": "^10.1.0",
-    "express": "^5.3.0",
-    "express-validator": "^7.4.0",
+    "express": "^5.1.0",
+    "express-validator": "^7.2.1",
     "typescript": "^7.0.2"
   },
   "publishConfig": {
