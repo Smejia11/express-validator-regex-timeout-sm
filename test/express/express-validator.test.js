@@ -31,7 +31,9 @@ function report(req, res, next) {
     next();
     return;
   }
-  res.status(req.regexUnavailable === true ? 503 : 400).json({ errors: result.array() });
+  // express-validator includes the submitted `value` in each error: never send it back.
+  const errors = result.array().map(({ msg, path, location }) => ({ msg, path, location }));
+  res.status(req.regexUnavailable === true ? 503 : 400).json({ errors });
 }
 
 function buildApp({ pool, codesPool, timeouts }) {

@@ -115,7 +115,9 @@ const isCode = regexTimeoutAsync(/[A-Z0-9]{8}/, {
 app.post('/redeem', body('code').custom(isCode), (req, res) => {
   const result = validationResult(req);
   if (!result.isEmpty()) {
-    return res.status(req.validationUnavailable ? 503 : 400).json({ errors: result.array() });
+    // No devuelvas `value`: express-validator incluye ahí la entrada original.
+    const errors = result.array().map(({ msg, path, location }) => ({ msg, path, location }));
+    return res.status(req.validationUnavailable ? 503 : 400).json({ errors });
   }
   // ...
 });

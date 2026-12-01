@@ -113,7 +113,9 @@ app.post(
   (req, res) => {
     const result = validationResult(req);
     if (!result.isEmpty()) {
-      return res.status(400).json({ errors: result.array() });
+      // Do not send back `value`: express-validator includes the submitted input in each error.
+      const errors = result.array().map(({ msg, path, location }) => ({ msg, path, location }));
+      return res.status(400).json({ errors });
     }
     res.status(201).json({ username: req.body.username });
   },
@@ -132,6 +134,10 @@ A rejected value produces an express-validator error such as:
 ```json
 { "type": "field", "value": "John Doe!", "msg": "Value has an invalid format", "path": "username", "location": "body" }
 ```
+
+The `msg` from this package never contains the input, but express-validator adds the raw input as
+`value`. Do not return `value` to the client (as in the example above): reflecting a malicious
+payload back can enable injection attacks and leaks data into logs and proxies.
 
 ## Sync or async?
 
@@ -291,7 +297,8 @@ app.post('/redeem', body('code').custom(isCode), (req, res) => {
   const result = validationResult(req);
   if (!result.isEmpty()) {
     const status = req.validationUnavailable ? 503 : 400;
-    return res.status(status).json({ errors: result.array() });
+    const errors = result.array().map(({ msg, path, location }) => ({ msg, path, location }));
+    return res.status(status).json({ errors });
   }
   // ...
 });

@@ -43,7 +43,7 @@ app.get('/health', (req, res) => {
 app.post('/redeem', body('code').custom(isCode), (req, res) => {
   const result = validationResult(req);
   if (!result.isEmpty()) {
-    res.status(req.validationUnavailable ? 503 : 400).json({ errors: result.array() });
+    res.status(req.validationUnavailable ? 503 : 400).json({ errors: result.array().map(({ msg, path, location }) => ({ msg, path, location })) });
     return;
   }
   res.json({ redeemed: true });

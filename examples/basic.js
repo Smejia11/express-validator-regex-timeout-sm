@@ -16,7 +16,7 @@ app.use(express.json({ limit: '10kb' }));
 function handleErrors(req, res, next) {
   const result = validationResult(req);
   if (!result.isEmpty()) {
-    res.status(400).json({ errors: result.array() });
+    res.status(400).json({ errors: result.array().map(({ msg, path, location }) => ({ msg, path, location })) });
     return;
   }
   next();
