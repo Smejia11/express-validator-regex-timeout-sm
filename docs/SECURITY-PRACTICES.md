@@ -70,7 +70,7 @@ be stored in the repository).
   and against the published entry points (`require` and `import` by package name).
 - **Type tests** for both entry points with `tsc --strict`.
 - **Package tests**: published files, no install scripts, no runtime dependencies.
-- **CI matrix**: Node.js 20, 22, 24 and the latest release on Linux, plus Node.js 24 on macOS and Windows.
+- **CI matrix**: Node.js 20, 22, 24 and 26 on Linux, plus Node.js 24 on macOS and Windows.
 
 ## 5. OpenSSF Best Practices badge ("passing" level)
 
@@ -95,7 +95,8 @@ These settings live on GitHub or npm and must be enabled by the maintainer:
 
 - [ ] **Two-factor authentication** on the GitHub and npm accounts.
 - [ ] **Private vulnerability reporting** enabled in the repository's security settings (used by SECURITY.md).
-- [ ] **Dependabot alerts** and **Dependabot security updates** enabled.
+- [ ] **Dependency graph** enabled (the *Dependency review* workflow needs it), plus
+      **Dependabot alerts** and **Dependabot security updates**.
 - [ ] **Secret scanning** and **push protection** enabled.
 - [ ] **Branch ruleset for `main`**: require a pull request with at least one approval, require
       the CI status checks to pass, block force pushes and deletions (Scorecard: Branch-Protection

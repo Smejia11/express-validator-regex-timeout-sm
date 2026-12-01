@@ -30,6 +30,28 @@ const EXPECTED_FILES = [
   'package.json',
 ];
 
+/**
+ * Finds the "files" list in the output of `npm pack --json`, whose shape has
+ * changed between npm versions (an array of results, or an object).
+ */
+function findFiles(value) {
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      const found = findFiles(item);
+      if (found !== undefined) return found;
+    }
+    return undefined;
+  }
+  if (value !== null && typeof value === 'object') {
+    if (Array.isArray(value.files)) return value.files;
+    for (const item of Object.values(value)) {
+      const found = findFiles(item);
+      if (found !== undefined) return found;
+    }
+  }
+  return undefined;
+}
+
 describe('published package', () => {
   it('has no runtime dependencies', () => {
     assert.equal(pkg.dependencies, undefined);
@@ -53,8 +75,11 @@ describe('published package', () => {
       cwd: ROOT,
       encoding: 'utf8',
     });
-    const [{ files }] = JSON.parse(output);
-    const packed = files.map((file) => file.path.split(path.sep).join('/')).sort();
+    const files = findFiles(JSON.parse(output));
+    assert.ok(files, `unexpected "npm pack --json" output: ${output.slice(0, 200)}`);
+    const packed = files
+      .map((file) => (typeof file === 'string' ? file : file.path).split(path.sep).join('/'))
+      .sort();
     assert.deepEqual(packed, EXPECTED_FILES);
   });
 

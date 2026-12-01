@@ -24,7 +24,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest]
-        node: ['20.x', '22.x', '24.x', 'latest']
+        node: ['20.x', '22.x', '24.x', '26.x']
         include:
           - os: macos-latest
             node: '24.x'

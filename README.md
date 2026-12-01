@@ -565,7 +565,7 @@ npm provenance, a security policy and a documented release process. See
 
 ## Compatibility
 
-- Node.js ≥ 20 (tested in CI on 20, 22, 24 and the latest release; Linux, macOS and Windows).
+- Node.js ≥ 20 (tested in CI on 20, 22, 24 and 26 on Linux, and on 24 on macOS and Windows).
 - express-validator ≥ 6 (tested with 7) and Express 4 or 5 (tested with 5).
 - CommonJS (`require`) and ES modules (`import`). Both entry points share the same
   implementation, so `instanceof` checks and the default pool are the same from both.
