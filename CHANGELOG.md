@@ -1,0 +1,24 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.0.0] - Unreleased
+
+### Added
+
+- `regexTimeout()`: synchronous validator for express-validator's `.custom()` that runs the
+  regular expression in `node:vm` with a timeout.
+- `regexTimeoutAsync()`: asynchronous validator that runs the regular expression in a worker
+  thread, terminating the worker on timeout so the event loop is never blocked.
+- `testWithTimeout()` and `testWithTimeoutAsync()` low-level helpers.
+- `RegexWorkerPool` / `createRegexWorkerPool()` with `size`, `maxQueue`, `maxWaitMs` and
+  `resourceLimits`, plus `warmup()`, `close()` and `stats`; shared default pool
+  (`getDefaultPool()`, `closeDefaultPool()`).
+- Secure defaults: type allowlist (strings only), `maxLength` checked before the regex,
+  full-match wrapping (`^(?:pattern)$`), 50 ms timeout, rejection of the `g`/`y` flags (and of
+  `m` in full-match mode), rejection of unknown options, fail-closed behaviour.
+- `onTimeout` / `onUnavailable` monitoring hooks that never receive the input value.
+- Error classes `RegexValidationError`, `RegexTimeoutError`, `RegexPoolError` and `codes`.
+- CommonJS and ES module entry points sharing one implementation, and TypeScript types.

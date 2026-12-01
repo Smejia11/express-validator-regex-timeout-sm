@@ -1,0 +1,158 @@
+# express-validator-regex-timeout-sm (español)
+
+**Validación con expresiones regulares protegida contra ReDoS para
+[express-validator](https://express-validator.github.io/).** Ejecuta tus patrones con un límite de
+tiempo, ya sea de forma síncrona con `node:vm` o asíncrona en un pool de *worker threads*, para que
+una entrada maliciosa no congele tu servidor Node.js.
+
+```js
+const { body } = require('express-validator');
+const { regexTimeoutAsync } = require('express-validator-regex-timeout-sm');
+
+app.post('/users', body('username').custom(regexTimeoutAsync(/[a-z0-9_]{3,16}/)), handler);
+```
+
+Sin dependencias en tiempo de ejecución · CommonJS y ESM · tipos de TypeScript incluidos · Node.js ≥ 20
+
+> La referencia completa de la API está en el [README en inglés](README.md#api-reference).
+
+## El problema: ReDoS
+
+El motor de expresiones regulares de V8 (el que usa Node.js) trabaja con *backtracking*. Algunos
+patrones, sobre todo los cuantificadores anidados como `(a+)+` o las alternativas que se solapan
+como `(a|aa)*`, necesitan un número exponencial de pasos con ciertas entradas que **no** coinciden.
+Esto se llama *backtracking catastrófico*. Si un atacante puede enviar esa entrada, provoca una
+**denegación de servicio por expresión regular (ReDoS)**,
+[CWE-1333](https://cwe.mitre.org/data/definitions/1333.html).
+
+Tiempo medido para `/^(a+)+$/.test('a'.repeat(n) + '!')` en Node.js 22:
+
+| n (caracteres) | 20 | 22 | 24 | 26 | 28 |
+|---|---|---|---|---|---|
+| tiempo | 44 ms | 169 ms | 583 ms | 2,3 s | 9,4 s |
+
+Cada carácter extra duplica más o menos el tiempo: con 40 caracteres serían unas 10 horas.
+
+Node.js ejecuta tu JavaScript en **un único event loop**. Mientras la regex hace backtracking, el
+proceso no puede hacer nada más: todas las demás peticiones, timers y health checks esperan. Una
+sola petición corta puede tumbar el servidor, y en Kubernetes la *liveness probe* puede empezar a
+reiniciar los pods.
+
+El `matches()` de express-validator (y cualquier `regex.test()` de tu código) ejecuta la expresión
+directamente en el event loop, sin límite de tiempo.
+
+## Cómo lo resuelve
+
+Cada validador aplica varias capas independientes (defensa en profundidad), en este orden:
+
+1. **Lista blanca de tipos**: solo se evalúan strings. Los arrays (`?q=a&q=b`), los objetos
+   (`{"$ne": ""}`), los números y `undefined` se rechazan en lugar de convertirse a texto.
+2. **Límite de longitud**: `maxLength` (1000 por defecto) se comprueba *antes* de ejecutar la regex.
+3. **Coincidencia completa por defecto**: el patrón se envuelve como `^(?:patrón)$`. Así se evitan
+   los dos errores clásicos: olvidar las anclas y la trampa de precedencia de `^a|b$`.
+4. **Límite de tiempo** (`timeoutMs`, 50 ms por defecto):
+   - `regexTimeout()` usa el `timeout` de `node:vm`, que interrumpe el motor de regex;
+   - `regexTimeoutAsync()` la ejecuta en un worker que se termina si se pasa del tiempo, así que el
+     event loop nunca se bloquea.
+5. **Falla de forma segura** (*fail closed*): un timeout, una cola llena o un worker caído
+   **rechazan** el valor. Los mensajes son genéricos (nunca incluyen la entrada ni el patrón) y los
+   hooks de monitoreo reciben la *longitud* de la entrada, nunca su contenido.
+
+Las opciones se validan al crear el validador (opciones desconocidas, patrones inválidos, flags
+peligrosos), así que los errores aparecen al arrancar y no con la primera petición.
+
+## Instalación
+
+```sh
+npm install express-validator-regex-timeout-sm
+```
+
+## ¿Síncrono o asíncrono?
+
+| | `regexTimeout()` (síncrono) | `regexTimeoutAsync()` (asíncrono) |
+|---|---|---|
+| Dónde corre la regex | hilo principal, dentro de `node:vm` | un worker de un pool |
+| Event loop durante un ataque | bloqueado hasta `timeoutMs` por valor | nunca se bloquea |
+| Costo por validación (medido) | ≈ 0,1 ms | ≈ 0,05 ms con el worker ya iniciado |
+| Costo de arranque | ninguno | ≈ 30–50 ms por worker (primer uso o tras un timeout) |
+| Recomendado para | herramientas internas, scripts, poco tráfico | endpoints públicos |
+
+## Casos de uso principales
+
+```js
+const { body, query, checkSchema, validationResult } = require('express-validator');
+const {
+  regexTimeout,
+  regexTimeoutAsync,
+  createRegexWorkerPool,
+} = require('express-validator-regex-timeout-sm');
+
+// 1. Campo del body (crea el validador una sola vez y reutilízalo)
+const isUsername = regexTimeoutAsync(/[a-z0-9_]{3,16}/, { maxLength: 16 });
+app.post('/users', body('username').custom(isUsername), handler);
+
+// 2. Query string: ?q=a&q=b llega como array y se rechaza
+app.get('/search', query('q').custom(regexTimeout(/[\p{L}\p{N} ]{1,50}/u, { maxLength: 50 })), handler);
+
+// 3. Cada elemento de un array
+app.post('/posts', body('tags.*').custom(regexTimeoutAsync(/[a-z0-9-]{2,30}/)).withMessage('Etiqueta inválida'), handler);
+
+// 4. checkSchema()
+app.post('/signup', checkSchema({
+  email: { custom: { options: regexTimeoutAsync(/[^@\s]+@[^@\s]+\.[a-z]{2,}/i, { maxLength: 254 }) } },
+}, ['body']), handler);
+
+// 5. Mensajes propios (genéricos: nunca repitas el valor enviado)
+const isPhone = regexTimeout(/\+?[0-9]{7,15}/, {
+  messages: { noMatch: 'Número de teléfono inválido', timeout: 'No se pudo validar a tiempo' },
+});
+
+// 6. Detectar intentos de ReDoS y responder 503 si no se pudo validar
+const isCode = regexTimeoutAsync(/[A-Z0-9]{8}/, {
+  onTimeout: (info) => logger.warn({ campo: info.path, longitud: info.inputLength }, 'Posible ReDoS'),
+  onUnavailable: (info, meta) => { meta.req.validationUnavailable = true; },
+});
+app.post('/redeem', body('code').custom(isCode), (req, res) => {
+  const result = validationResult(req);
+  if (!result.isEmpty()) {
+    return res.status(req.validationUnavailable ? 503 : 400).json({ errors: result.array() });
+  }
+  // ...
+});
+
+// 7. Pool dedicado para endpoints expuestos a usuarios anónimos
+const pool = createRegexWorkerPool({ size: 2, maxQueue: 50, maxWaitMs: 500 });
+pool.warmup(); // opcional: arranca los workers antes de recibir tráfico (devuelve una promesa)
+const isSlug = regexTimeoutAsync(/[a-z0-9]+(?:-[a-z0-9]+)*/, { pool });
+
+// 8. Apagado ordenado
+process.on('SIGTERM', () => server.close(() => pool.close()));
+```
+
+En el [README en inglés](README.md#use-cases) hay 17 casos de uso: parámetros de ruta, headers,
+cookies, `.bail()`, patrones desde configuración, `fullMatch: false`, Unicode, uso sin
+express-validator, pruebas y TypeScript.
+
+## Modelo de seguridad y limitaciones
+
+- **Protege contra entradas maliciosas, no contra patrones maliciosos.** Los patrones deben
+  escribirlos los desarrolladores o venir de configuración confiable. **Nunca** construyas un
+  patrón con datos del usuario.
+- `node:vm` **no es un sandbox de seguridad** y aquí no se usa como tal: solo se aprovecha su
+  `timeout`.
+- El modo síncrono sigue gastando hasta `timeoutMs` de CPU del hilo principal por cada valor
+  malicioso. En endpoints públicos usa `regexTimeoutAsync()` y añade rate limiting.
+- El timeout es una mitigación, no la solución de fondo: evita los cuantificadores anidados y las
+  alternativas que se solapan, o usa un motor lineal como RE2.
+- `maxLength` cuenta unidades UTF-16 (`string.length`): un emoji cuenta como 2.
+
+## Prácticas de seguridad del proyecto
+
+El proyecto aplica las recomendaciones de la [OpenSSF](https://openssf.org/) que se enseñan en el
+curso *Developing Secure Software (LFD121)* de la Linux Foundation. El detalle está en
+[docs/SECURITY-PRACTICES.md](docs/SECURITY-PRACTICES.md).
+
+Para reportar una vulnerabilidad, sigue [SECURITY.md](SECURITY.md) (de forma privada, nunca en un
+issue público).
+
+Licencia [MIT](LICENSE) © Santiago Mejía Oquendo

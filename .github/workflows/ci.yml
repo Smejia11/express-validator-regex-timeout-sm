@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# Least privilege: read-only token for every job.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test (Node.js ${{ matrix.node }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        node: ['20.x', '22.x', '24.x', 'latest']
+        include:
+          - os: macos-latest
+            node: '24.x'
+          - os: windows-latest
+            node: '24.x'
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+
+      # The library and its unit/integration tests have no dependencies,
+      # so nothing is installed here.
+      - name: Unit and integration tests
+        run: npm test
+
+  quality:
+    name: Lint, types, coverage and Express integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.x'
+          package-manager-cache: false
+
+      - name: Coverage
+        run: npm run test:coverage
+
+      - name: Check for package-lock.json
+        id: lock
+        shell: bash
+        run: |
+          if [ -f package-lock.json ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=package-lock.json is missing::Run 'npm install' and commit package-lock.json to enable lint, type tests and the Express integration tests."
+          fi
+
+      - name: Install development dependencies (no install scripts)
+        if: steps.lock.outputs.present == 'true'
+        run: npm ci
+
+      - name: Verify registry signatures of dependencies
+        if: steps.lock.outputs.present == 'true'
+        run: npm audit signatures
+
+      - name: Lint
+        if: steps.lock.outputs.present == 'true'
+        run: npm run lint
+
+      - name: Type tests
+        if: steps.lock.outputs.present == 'true'
+        run: npm run test:types
+
+      - name: Express + express-validator integration tests
+        if: steps.lock.outputs.present == 'true'
+        run: npm run test:express

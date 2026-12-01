@@ -1,0 +1,80 @@
+{
+  "name": "express-validator-regex-timeout-sm",
+  "version": "1.0.0",
+  "description": "ReDoS-safe regex validation for express-validator: run patterns with a timeout (sync with node:vm or async in a worker thread pool) so a malicious input can't freeze your Node.js server.",
+  "keywords": [
+    "express",
+    "express-validator",
+    "regex",
+    "regexp",
+    "timeout",
+    "redos",
+    "security",
+    "validation",
+    "worker-threads",
+    "input-validation"
+  ],
+  "homepage": "https://github.com/Smejia11/express-validator-regex-timeout-sm#readme",
+  "bugs": {
+    "url": "https://github.com/Smejia11/express-validator-regex-timeout-sm/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Smejia11/express-validator-regex-timeout-sm.git"
+  },
+  "license": "MIT",
+  "author": "Santiago Mejía Oquendo (https://github.com/Smejia11)",
+  "type": "commonjs",
+  "main": "./lib/index.js",
+  "types": "./lib/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./esm/index.d.mts",
+        "default": "./esm/index.mjs"
+      },
+      "require": {
+        "types": "./lib/index.d.ts",
+        "default": "./lib/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib/",
+    "esm/",
+    "CHANGELOG.md",
+    "SECURITY.md"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "node --test --test-reporter=spec test/unit/*.test.js test/integration/*.test.js test/integration/*.test.mjs",
+    "test:unit": "node --test --test-reporter=spec test/unit/*.test.js",
+    "test:integration": "node --test --test-reporter=spec test/integration/*.test.js test/integration/*.test.mjs",
+    "test:express": "node --test --test-reporter=spec test/express/*.test.js",
+    "test:types": "tsc -p test/types/tsconfig.json",
+    "test:coverage": "node --test --experimental-test-coverage --test-reporter=spec test/unit/*.test.js test/integration/*.test.js test/integration/*.test.mjs",
+    "test:all": "npm test && npm run test:express && npm run test:types",
+    "lint": "eslint ."
+  },
+  "peerDependencies": {
+    "express-validator": ">=6.0.0"
+  },
+  "peerDependenciesMeta": {
+    "express-validator": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "eslint": "^10.1.0",
+    "express": "^5.3.0",
+    "express-validator": "^7.4.0",
+    "typescript": "^6.0.3"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
