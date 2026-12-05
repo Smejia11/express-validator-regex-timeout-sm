@@ -10,6 +10,8 @@
 Run your patterns with a time limit — synchronously with `node:vm` or asynchronously in a
 worker thread pool — so a malicious input can't freeze your Node.js server.
 
+🌐 **Overview page (Spanish):** [https://smejia11.github.io/express-validator-regex-timeout-sm-page/](https://smejia11.github.io/express-validator-regex-timeout-sm-page/)
+
 ```js
 const { body } = require('express-validator');
 const { regexTimeoutAsync } = require('express-validator-regex-timeout-sm');

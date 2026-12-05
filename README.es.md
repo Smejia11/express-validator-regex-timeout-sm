@@ -5,6 +5,8 @@
 tiempo, ya sea de forma síncrona con `node:vm` o asíncrona en un pool de *worker threads*, para que
 una entrada maliciosa no congele tu servidor Node.js.
 
+🌐 **Página de presentación:** [https://smejia11.github.io/express-validator-regex-timeout-sm-page/](https://smejia11.github.io/express-validator-regex-timeout-sm-page/)
+
 ```js
 const { body } = require('express-validator');
 const { regexTimeoutAsync } = require('express-validator-regex-timeout-sm');
