@@ -54,7 +54,12 @@ version from the workflow with a short-lived token instead:
    - runs the test suite (and, when `package-lock.json` exists, `npm ci`, `npm audit signatures`
      and the Express tests);
    - waits for approval in the `npm` environment;
-   - runs `npm publish --provenance --access public`.
+   - runs `npm publish --provenance --access public`;
+   - checks that the registry recorded the provenance attestation for the new version, and fails
+     otherwise.
+
+Do not run `npm publish` from your machine: that version would have no provenance. 1.0.0 was
+published that way, which is why it has no attestation.
 
 ## Verifying a release
 

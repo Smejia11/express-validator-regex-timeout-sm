@@ -58,8 +58,12 @@ Out of scope:
 
 ## Verifying releases
 
-Releases are published from GitHub Actions with npm provenance. You can verify the registry
-signatures and provenance attestations of your installed dependencies with:
+Starting with 1.0.1, releases are published from GitHub Actions with npm provenance, and the
+release workflow fails if the registry does not record the attestation. Version 1.0.0 was
+published from a developer machine and has **no** provenance attestation.
+
+You can verify the registry signatures and provenance attestations of your installed
+dependencies with:
 
 ```sh
 npm audit signatures

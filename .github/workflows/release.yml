@@ -73,3 +73,21 @@ jobs:
         run: npm publish --provenance --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      # The README and SECURITY.md promise provenance: fail loudly if the
+      # registry did not record it (for example after a manual publication).
+      - name: Verify the provenance attestation on the registry
+        run: |
+          NAME="$(node -p "require('./package.json').name")"
+          VERSION="$(node -p "require('./package.json').version")"
+          for attempt in 1 2 3 4 5 6; do
+            URL="$(npm view "$NAME@$VERSION" dist.attestations.url 2>/dev/null || true)"
+            if [ -n "$URL" ]; then
+              echo "Provenance attestation found: $URL"
+              exit 0
+            fi
+            echo "Attestation not visible yet (attempt $attempt); retrying in 10 s"
+            sleep 10
+          done
+          echo "::error::$NAME@$VERSION was published without a provenance attestation"
+          exit 1

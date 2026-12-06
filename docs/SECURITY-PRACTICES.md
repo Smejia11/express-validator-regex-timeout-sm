@@ -41,7 +41,7 @@ be stored in the repository).
 | Registry signatures | CI runs `npm audit signatures` after installing development dependencies. |
 | Automated updates | Dependabot for npm and GitHub Actions (weekly, grouped). |
 | Dependency review | Pull requests that add vulnerable dependencies (moderate severity or higher) are blocked by `dependency-review-action`. |
-| Signed provenance | Releases are published from GitHub Actions with [npm provenance](https://docs.npmjs.com/generating-provenance-statements) (a signed SLSA attestation linking the package to this repository and workflow). |
+| Signed provenance | From 1.0.1, releases are published from GitHub Actions with [npm provenance](https://docs.npmjs.com/generating-provenance-statements) (a signed SLSA attestation linking the package to this repository and workflow), and the workflow checks that the registry recorded it. 1.0.0 was published manually and has no attestation. |
 | No long-lived publish tokens | The release workflow is ready for [npm trusted publishing](https://docs.npmjs.com/trusted-publishers) (OIDC), which removes the need for an npm token. |
 
 ## 3. CI/CD hardening
@@ -83,7 +83,7 @@ table shows where each group of criteria is met, to make filling in the question
 | Change control: public version control, unique version numbers, SemVer, release notes | GitHub repository, `package.json` version, [CHANGELOG](../CHANGELOG.md) |
 | Reporting: bug-reporting process, vulnerability-reporting process, response times | GitHub issues, [SECURITY.md](../SECURITY.md) |
 | Quality: working build, automated test suite, tests for new functionality, warning flags | `npm test`, CI workflow, rule 2 of CONTRIBUTING, ESLint |
-| Security: secure development knowledge, good cryptographic practices (N/A: no cryptography), secured delivery, publicly known vulnerabilities fixed | This document, npm over HTTPS with provenance, SECURITY.md timelines |
+| Security: secure development knowledge, good cryptographic practices (N/A: no cryptography), secured delivery, publicly known vulnerabilities fixed | This document, npm over HTTPS with provenance (from 1.0.1), SECURITY.md timelines |
 | Analysis: static code analysis, dynamic analysis | CodeQL; the test suite exercises timeouts and malicious inputs |
 
 To get the badge: sign in at <https://www.bestpractices.dev/> with GitHub, add the project and
