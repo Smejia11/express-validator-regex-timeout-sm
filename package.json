@@ -58,7 +58,8 @@
     "test:types": "tsc -p test/types/tsconfig.json",
     "test:coverage": "node --test --experimental-test-coverage --test-reporter=spec test/unit/*.test.js test/integration/*.test.js test/integration/*.test.mjs",
     "test:all": "npm test && npm run test:express && npm run test:types",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "bench": "node bench/run.js"
   },
   "peerDependencies": {
     "express-validator": ">=6.0.0"

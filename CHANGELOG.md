@@ -15,6 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - README (English and Spanish): new section comparing this package with `re2` and V8's
   experimental linear regex engine, with the trade-offs checked on Node.js 22.
+- New benchmark script (`npm run bench`, [`bench/run.js`](bench/run.js)) and results in
+  `docs/BENCHMARK.md`: overhead on valid input, behaviour under attack, event loop blocking and pool
+  sizing. The README's ReDoS timing table now comes from this script.
 
 ## [1.0.2] - 2026-12-08
 

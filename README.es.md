@@ -27,13 +27,15 @@ Esto se llama *backtracking catastrófico*. Si un atacante puede enviar esa entr
 **denegación de servicio por expresión regular (ReDoS)**,
 [CWE-1333](https://cwe.mitre.org/data/definitions/1333.html).
 
-Tiempo medido para `/^(a+)+$/.test('a'.repeat(n) + '!')` en Node.js 22:
+Tiempo medido para `/^(a+)+$/.test('a'.repeat(n) + '!')` con [`bench/run.js`](bench/run.js)
+(Node.js 22, máquina en la nube con 4 vCPU; ver [docs/BENCHMARK.md](docs/BENCHMARK.md)):
 
-| n (caracteres) | 20 | 22 | 24 | 26 | 28 |
-|---|---|---|---|---|---|
-| tiempo | 44 ms | 169 ms | 583 ms | 2,3 s | 9,4 s |
+| n (caracteres) | 20 | 22 | 24 | 26 |
+|---|---|---|---|---|
+| tiempo | 6 ms | 24 ms | 96 ms | 404 ms |
 
-Cada carácter extra duplica más o menos el tiempo: con 40 caracteres serían unas 10 horas.
+Cada carácter extra duplica más o menos el tiempo: con 40 caracteres serían horas. Los valores
+absolutos dependen de la máquina; el crecimiento no.
 
 Node.js ejecuta tu JavaScript en **un único event loop**. Mientras la regex hace backtracking, el
 proceso no puede hacer nada más: todas las demás peticiones, timers y health checks esperan. Una
@@ -75,8 +77,8 @@ npm install express-validator-regex-timeout-sm
 |---|---|---|
 | Dónde corre la regex | hilo principal, dentro de `node:vm` | un worker de un pool |
 | Event loop durante un ataque | bloqueado hasta `timeoutMs` por valor | nunca se bloquea |
-| Costo por validación (medido) | ≈ 0,1 ms | ≈ 0,05 ms con el worker ya iniciado |
-| Costo de arranque | ninguno | ≈ 30–50 ms por worker (primer uso o tras un timeout) |
+| Costo por validación ([medido](docs/BENCHMARK.md)) | ≈ 0,1 ms | ≈ 0,05 ms con el worker ya iniciado |
+| Costo de arranque | ninguno | ≈ 25–50 ms por worker (primer uso o tras un timeout) |
 | Recomendado para | herramientas internas, scripts, poco tráfico | endpoints públicos |
 
 ## Alternativas: RE2 y el motor lineal de V8

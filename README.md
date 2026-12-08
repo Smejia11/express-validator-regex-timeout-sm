@@ -47,13 +47,15 @@ that **do not** match. This is called *catastrophic backtracking*, and an attack
 can send such an input causes a **Regular expression Denial of Service (ReDoS)**,
 [CWE-1333](https://cwe.mitre.org/data/definitions/1333.html).
 
-Time measured for `/^(a+)+$/.test('a'.repeat(n) + '!')` on Node.js 22:
+Time measured for `/^(a+)+$/.test('a'.repeat(n) + '!')` with [`bench/run.js`](bench/run.js)
+(Node.js 22, 4-vCPU cloud machine; see [docs/BENCHMARK.md](docs/BENCHMARK.md)):
 
-| n (characters) | 20 | 22 | 24 | 26 | 28 |
-|---|---|---|---|---|---|
-| time | 44 ms | 169 ms | 583 ms | 2.3 s | 9.4 s |
+| n (characters) | 20 | 22 | 24 | 26 |
+|---|---|---|---|---|
+| time | 6 ms | 24 ms | 96 ms | 404 ms |
 
-Each extra character roughly doubles the time: 40 characters would take about 10 hours.
+Each extra character roughly doubles the time, so 40 characters would take hours. The absolute
+numbers depend on the machine; the growth does not.
 
 Node.js runs your JavaScript on **a single event loop**. While a regular expression is
 backtracking, the process cannot do anything else: every other request, timer and health
@@ -148,8 +150,8 @@ payload back can enable injection attacks and leaks data into logs and proxies.
 |---|---|---|
 | Where the regex runs | main thread, inside `node:vm` | a worker thread from a pool |
 | Event loop during an attack | blocked for up to `timeoutMs` per value | never blocked |
-| Overhead per validation (measured) | ≈ 0.1 ms (vm watchdog thread) | ≈ 0.05 ms round trip on a warm worker |
-| Extra start-up cost | none | ≈ 30–50 ms per worker start (first use, or after a timeout) |
+| Overhead per validation ([measured](docs/BENCHMARK.md)) | ≈ 0.1 ms (vm watchdog thread) | ≈ 0.05 ms round trip on a warm worker |
+| Extra start-up cost | none | ≈ 25–50 ms per worker start (first use, or after a timeout) |
 | Extra resources | none | one thread per worker (`size`, default 1) |
 | Recommended for | internal tools, scripts, low-traffic services | public endpoints and anything reachable by attackers |
 
