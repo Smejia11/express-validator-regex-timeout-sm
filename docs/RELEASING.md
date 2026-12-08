@@ -20,17 +20,9 @@ this repository, the exact commit and the workflow run.
    Trusted publishing needs npm CLI 11.5.1 or newer; the workflow uses Node.js 24, which ships with
    a recent npm, and checks the version before publishing.
 
-### First publication
-
-If npm does not let you configure a trusted publisher before the package exists, publish the first
-version from the workflow with a short-lived token instead:
-
-1. Create a **granular access token** on npmjs.com with read and write access to packages, limited
-   to this package name if possible, and the shortest expiration available.
-2. Save it as the repository secret `NPM_TOKEN` (Settings → Secrets and variables → Actions).
-3. Publish the first release (see below). The workflow uses the token when the secret exists.
-4. Configure the trusted publisher (step 3 above), then **delete the `NPM_TOKEN` secret and revoke
-   the token**. In the package settings, require two-factor authentication and disallow tokens.
+4. In the package settings on npmjs.com, under *Publishing access*, select **Require two-factor
+   authentication and disallow tokens**. The workflow does not use any npm token, so no
+   `NPM_TOKEN` secret is needed in the repository.
 
 ## Publishing a version
 

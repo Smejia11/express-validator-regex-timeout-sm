@@ -67,8 +67,8 @@ jobs:
           npm run test:types
           npm run test:express
 
-      # Uses npm trusted publishing (OIDC) when it is configured on npmjs.com.
-      # NPM_TOKEN is only needed for the very first publication (see docs/RELEASING.md).
+      # Authenticates with npm trusted publishing (OIDC, through id-token: write):
+      # no npm token is stored in the repository.
       - name: Publish with provenance
         # Skip when this version is already on the registry, so "Re-run failed
         # jobs" after a failed verification only verifies again (npm never lets
@@ -81,8 +81,6 @@ jobs:
           else
             npm publish --provenance --access public
           fi
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       # The README and SECURITY.md promise provenance: fail loudly if the
       # registry did not record it (for example after a manual publication).
