@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - OpenSSF Best Practices badge ("passing", project 17459) added to both READMEs and to
   SECURITY-PRACTICES.md; the maintainer checklist now marks the settings already in place.
+- Threat model T24: the `main` ruleset now requires 8 status checks; the macOS and Windows test
+  jobs still run on every pull request but no longer block merging.
 
 ## [1.0.4] - 2026-12-08
 
