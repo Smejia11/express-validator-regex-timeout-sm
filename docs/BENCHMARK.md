@@ -16,8 +16,11 @@ and run the script on your own hardware before drawing conclusions about yours.
 ## Results
 
 Node.js v22.23.5 · linux x64 · 4 vCPUs (Intel Xeon @ 2.10GHz, shared cloud container) ·
-re2 1.27.2 · 2026-12-08. A second run gave the same results within about 25 %, except
-throughput with `size: 2` and `size: 4`, which swapped places (58,313 and 71,709 values/s).
+re2 1.27.2 · 2026-12-08. A second run gave similar numbers (within about 30 %) for
+sections 1 and 3. Sections 2 and 4 varied more: throughput with `size: 2` and `size: 4` swapped
+places (58,313 and 71,709 values/s), and with `size: 4` under attack the valid-value p50 was
+23.91 ms instead of 0.21 ms (maximum 172 ms, none rejected). Treat those two sections as
+indicative.
 
 ### 1. Overhead on valid input
 
@@ -78,8 +81,8 @@ Next valid value after an async timeout (includes starting a new worker): 23.97 
 - **Async mode does not block the event loop**: the longest gap was about 1.5 ms, which is normal
   timer jitter. A timeout costs about 24 ms more on the next value, to start a new worker.
 - **The pool size matters under attack.** With `size: 1`, a valid value sent during a burst of 10
-  malicious values waited about 780 ms. With `size: 4`, most valid values were answered in under
-  1 ms and the slowest waited about 176 ms. No valid value was rejected in either case. Size the
+  malicious values waited about 780 ms. With `size: 4`, valid values waited much less (slowest about
+  176 ms in both runs), although how much less varied between runs. No valid value was rejected in either case. Size the
   pool for the attacks you want to absorb, and add rate limiting in front.
 - **`re2` removes the problem instead of bounding it**: 100,000 characters in 0.24 ms. When your
   patterns fit its syntax and you can install a native addon, prefer it (see
