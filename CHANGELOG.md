@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The release workflow waits up to about 10 minutes for the registry to show the provenance
+  attestation. For 1.0.1 it gave up after one minute and reported a false failure, although the
+  package and its attestation were published correctly.
+
 ## [1.0.1] - 2026-12-08
 
 ### Security
