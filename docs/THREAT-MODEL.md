@@ -171,7 +171,7 @@ libraries; each one has a regression test.
 
 | ID | Action | Priority |
 |---|---|---|
-| — | Confirm that secret scanning and push protection are enabled (could not be checked through the API). | Low |
+| — | None at the moment. Secret scanning and push protection were confirmed enabled in the repository settings on 2026-12-08. | — |
 
 ## 10. When to review this document
 
