@@ -1,5 +1,7 @@
 # express-validator-regex-timeout-sm (español)
 
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17459/badge)](https://www.bestpractices.dev/projects/17459)
+
 **Validación con expresiones regulares protegida contra ReDoS para
 [express-validator](https://express-validator.github.io/).** Ejecuta tus patrones con un límite de
 tiempo, ya sea de forma síncrona con `node:vm` o asíncrona en un pool de *worker threads*, para que

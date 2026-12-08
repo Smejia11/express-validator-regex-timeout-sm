@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+
+- OpenSSF Best Practices badge ("passing", project 17459) added to both READMEs and to
+  SECURITY-PRACTICES.md; the maintainer checklist now marks the settings already in place.
+
 ## [1.0.4] - 2026-12-08
 
 ### Security
