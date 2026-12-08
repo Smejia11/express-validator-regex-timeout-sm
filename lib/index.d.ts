@@ -89,9 +89,15 @@ export interface RegexEventInfo {
   readonly timeoutMs: number;
   /** Length of the rejected value in UTF-16 code units. */
   readonly inputLength: number;
-  /** Field path, when called by express-validator. */
+  /**
+   * Field path, when called by express-validator. It can contain text chosen by
+   * the client (with wildcards such as `body('items.*')` it includes the keys
+   * the client sent), so it is made safe to log: control, line-separator and
+   * bidirectional characters are escaped as `\uXXXX` (backslashes as `\\`), and it
+   * is cut to 200 characters plus a `...[truncated, N chars]` marker.
+   */
   readonly path?: string;
-  /** Request location (body, query, params...), when called by express-validator. */
+  /** Request location (body, query, params...), when called by express-validator. Escaped like `path`. */
   readonly location?: string;
   /** The underlying error (RegexTimeoutError, RegexPoolError...). */
   readonly cause: unknown;

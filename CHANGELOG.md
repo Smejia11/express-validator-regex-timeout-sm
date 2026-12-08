@@ -6,6 +6,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.4] - 2026-12-08
+
+### Security
+
+- Hook `info.path` and `info.location` are now made safe to log. With wildcard fields such as
+  `body('items.*')`, express-validator builds `path` from the keys the client sent, so a key with
+  a newline could forge log lines when a hook logged it (CWE-117). Control,
+  line-separator and bidirectional characters are now escaped as `\uXXXX` (and backslashes as
+  `\\`), and both values are cut
+  to 200 characters with a `...[truncated, N chars]` marker. Ordinary paths such as
+  `items[3].name` are unchanged. Found while writing the threat model.
+
 ### Documentation
 
 - New threat model in `docs/THREAT-MODEL.md`: assets, actors, trust boundaries, threats with

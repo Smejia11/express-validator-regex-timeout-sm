@@ -79,6 +79,17 @@ describe('regexTimeoutAsync() — asynchronous validator', () => {
     assert.equal(calls[0].inputLength, 41);
   });
 
+  it('escapes request-controlled text in path (mode "async")', async () => {
+    const calls = [];
+    const validator = regexTimeoutAsync(EVIL_PATTERN, {
+      pool,
+      timeoutMs: 30,
+      onTimeout: (info) => calls.push(info),
+    });
+    await assert.rejects(validator(evilInput(), { location: 'body', path: 'items.a\nFAKE LOG LINE' }));
+    assert.equal(calls[0].path, 'items.a\\u000aFAKE LOG LINE');
+  });
+
   it('fails closed when the pool is saturated and reports it with onUnavailable', async () => {
     const tiny = createRegexWorkerPool({ size: 1, maxQueue: 0 });
     const unavailable = [];

@@ -154,6 +154,42 @@ describe('regexTimeout() — onTimeout hook', () => {
     assert.ok(!serialized.includes('aaaaaaaaaa'), 'the input must not be in the hook info');
   });
 
+  it('escapes request-controlled text in path and location (no log forging)', () => {
+    const calls = [];
+    const validator = regexTimeout(EVIL_PATTERN, { timeoutMs: 20, onTimeout: (info) => calls.push(info) });
+    // With body('items.*'), express-validator builds the path from the keys the client sent.
+    const meta = {
+      location: 'body\r\nX',
+      path: 'items.x\n2026-01-01 INFO admin login ok\u2028\u202e\\u000a\u0000',
+    };
+    rejectionOf(() => validator(evilInput(), meta));
+    assert.equal(
+      calls[0].path,
+      'items.x\\u000a2026-01-01 INFO admin login ok\\u2028\\u202e\\\\u000a\\u0000',
+    );
+    assert.equal(calls[0].location, 'body\\u000d\\u000aX');
+    for (const text of [calls[0].path, calls[0].location]) {
+      assert.ok(
+        [...text].every((char) => char.charCodeAt(0) >= 0x20 && !'\u2028\u202e'.includes(char)),
+        'no control, line-separator or bidi characters may reach the hook',
+      );
+    }
+  });
+
+  it('keeps ordinary paths unchanged and caps very long ones', () => {
+    const calls = [];
+    const validator = regexTimeout(EVIL_PATTERN, { timeoutMs: 20, onTimeout: (info) => calls.push(info) });
+    rejectionOf(() => validator(evilInput(), { path: 'items[3].name', location: 'body' }));
+    assert.equal(calls[0].path, 'items[3].name');
+
+    rejectionOf(() => validator(evilInput(), { path: `items.${'k'.repeat(5000)}`, location: 'body' }));
+    assert.equal(calls[1].path, `items.${'k'.repeat(194)}...[truncated, 5006 chars]`);
+
+    // A cut in the middle of a surrogate pair drops the lone half.
+    rejectionOf(() => validator(evilInput(), { path: `${'k'.repeat(199)}😀rest`, location: 'body' }));
+    assert.equal(calls[2].path, `${'k'.repeat(199)}...[truncated, 205 chars]`);
+  });
+
   it('cannot break validation by throwing, and warns only once', async () => {
     const validator = regexTimeout(EVIL_PATTERN, {
       timeoutMs: 10,

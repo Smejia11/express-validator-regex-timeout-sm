@@ -313,7 +313,9 @@ const isCode = regexTimeoutAsync(/(?:[a-z]+\d*)+/, {
 ```
 
 A timeout on a pattern you wrote is either an attack or a pattern that needs fixing; both deserve
-an alert. Hooks can be async; if a hook throws or rejects, validation still fails closed and a
+an alert. `info.path` can contain text chosen by the client (with `body('items.*')` it includes the
+keys the client sent), so it is escaped before it reaches the hook: control, line-separator and
+bidirectional characters become `\uXXXX`, and it is cut to 200 characters. It can be logged as is. Hooks can be async; if a hook throws or rejects, validation still fails closed and a
 single process warning (`REGEX_TIMEOUT_HOOK_ERROR`) is emitted per hook.
 
 ### 9. Answer 503 when a value could not be validated
