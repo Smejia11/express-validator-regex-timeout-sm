@@ -172,7 +172,6 @@ libraries; each one has a regression test.
 | ID | Action | Priority |
 |---|---|---|
 | — | Confirm that secret scanning and push protection are enabled (could not be checked through the API). | Low |
-| — | Apply for the OpenSSF Best Practices badge (SECURITY-PRACTICES.md section 5). | Low |
 
 ## 10. When to review this document
 

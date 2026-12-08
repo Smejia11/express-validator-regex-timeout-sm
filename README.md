@@ -3,6 +3,7 @@
 [![CI](https://github.com/Smejia11/express-validator-regex-timeout-sm/actions/workflows/ci.yml/badge.svg)](https://github.com/Smejia11/express-validator-regex-timeout-sm/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/Smejia11/express-validator-regex-timeout-sm/actions/workflows/codeql.yml/badge.svg)](https://github.com/Smejia11/express-validator-regex-timeout-sm/actions/workflows/codeql.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Smejia11/express-validator-regex-timeout-sm/badge)](https://scorecard.dev/viewer/?uri=github.com/Smejia11/express-validator-regex-timeout-sm)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17459/badge)](https://www.bestpractices.dev/projects/17459)
 [![npm](https://img.shields.io/npm/v/express-validator-regex-timeout-sm)](https://www.npmjs.com/package/express-validator-regex-timeout-sm)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
@@ -604,7 +605,7 @@ and OWASP's
 
 This project follows the [OpenSSF](https://openssf.org/) recommendations taught in the Linux
 Foundation course *Developing Secure Software (LFD121)*: zero runtime dependencies, least privilege
-in the code and in CI, actions pinned by commit SHA, CodeQL, OpenSSF Scorecard, Dependabot,
+in the code and in CI, actions pinned by commit SHA, CodeQL, OpenSSF Scorecard, the OpenSSF Best Practices badge (passing), Dependabot,
 npm provenance (from 1.0.1), a security policy and a documented release process. See
 [docs/SECURITY-PRACTICES.md](docs/SECURITY-PRACTICES.md) for the full mapping. The threat model (assets, trust boundaries, threats in and out of scope) is in
 [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md).

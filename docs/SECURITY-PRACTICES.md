@@ -74,6 +74,8 @@ be stored in the repository).
 
 ## 5. OpenSSF Best Practices badge ("passing" level)
 
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17459/badge)](https://www.bestpractices.dev/projects/17459)
+
 The [OpenSSF Best Practices badge](https://www.bestpractices.dev/) is a self-certification. This
 table shows where each group of criteria is met, to make filling in the questionnaire easy.
 
@@ -86,29 +88,31 @@ table shows where each group of criteria is met, to make filling in the question
 | Security: secure development knowledge, good cryptographic practices (N/A: no cryptography), secured delivery, publicly known vulnerabilities fixed | This document, npm over HTTPS with provenance (from 1.0.1), SECURITY.md timelines |
 | Analysis: static code analysis, dynamic analysis | CodeQL; the test suite exercises timeouts and malicious inputs |
 
-To get the badge: sign in at <https://www.bestpractices.dev/> with GitHub, add the project and
-answer the questionnaire using this table, then add the badge it gives you to the README.
+The project is registered as [project 17459](https://www.bestpractices.dev/projects/17459) and
+reached 100% of the "passing" criteria on 2026-12-08. When a change affects a criterion (for
+example the test policy, the reporting process or the release process), update the answers there.
 
 ## 6. Maintainer checklist (settings outside the repository)
 
 These settings live on GitHub or npm and must be enabled by the maintainer:
 
 - [ ] **Two-factor authentication** on the GitHub and npm accounts.
-- [ ] **Private vulnerability reporting** enabled in the repository's security settings (used by SECURITY.md).
-- [ ] **Dependency graph** enabled (the *Dependency review* workflow needs it), plus
+- [x] **Private vulnerability reporting** enabled in the repository's security settings (used by SECURITY.md).
+- [x] **Dependency graph** enabled (the *Dependency review* workflow needs it), plus
       **Dependabot alerts** and **Dependabot security updates**.
 - [ ] **Secret scanning** and **push protection** enabled.
-- [ ] **Branch ruleset for `main`**: require a pull request with at least one approval, require
-      the CI status checks to pass, block force pushes and deletions (Scorecard: Branch-Protection
-      and Code-Review). Optionally require signed commits.
-- [ ] **Environment `Npm`** (Settings → Environments) with required reviewers, so every
+- [x] **Branch ruleset for `main`**: require a pull request, require the CI status checks to pass,
+      block force pushes and deletions (Scorecard: Branch-Protection). Required approvals stay at 0
+      while there is a single maintainer, who cannot approve their own pull requests; raise it to 1
+      when a second maintainer joins (Scorecard: Code-Review). Optionally require signed commits.
+- [x] **Environment `Npm`** (Settings → Environments) with required reviewers, so every
       publication needs a manual approval.
-- [ ] **npm trusted publisher** for this package: GitHub Actions, repository
+- [x] **npm trusted publisher** for this package: GitHub Actions, repository
       `Smejia11/express-validator-regex-timeout-sm`, workflow `release.yml`, environment `Npm`.
       Then, in the package settings on npmjs.com, require two-factor authentication and disallow
       tokens. See [RELEASING.md](RELEASING.md).
-- [ ] **OpenSSF Best Practices badge** (section 5).
-- [ ] Commit `package-lock.json` (run `npm install` once) so CI can run lint, type tests,
+- [x] **OpenSSF Best Practices badge** (section 5).
+- [x] Commit `package-lock.json` (run `npm install` once) so CI can run lint, type tests,
       the Express integration tests and `npm audit signatures`.
 
 ## References
