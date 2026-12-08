@@ -30,6 +30,7 @@ Zero runtime dependencies · CommonJS and ESM · TypeScript types included · No
 - [Installation](#installation)
 - [Quick start](#quick-start)
 - [Sync or async?](#sync-or-async)
+- [Alternatives: RE2 and V8's linear engine](#alternatives-re2-and-v8s-linear-engine)
 - [Use cases](#use-cases)
 - [API reference](#api-reference)
 - [Security model and limitations](#security-model-and-limitations)
@@ -153,6 +154,36 @@ payload back can enable injection attacks and leaks data into logs and proxies.
 | Recommended for | internal tools, scripts, low-traffic services | public endpoints and anything reachable by attackers |
 
 Both give exactly the same validation result (this is checked by differential tests).
+
+## Alternatives: RE2 and V8's linear engine
+
+A timeout bounds the damage; a **linear-time engine** removes catastrophic backtracking
+altogether. Both are valid choices, for different situations:
+
+| | This package | [`re2`](https://www.npmjs.com/package/re2) (Google RE2 bindings) | V8 linear engine (`--enable-experimental-regexp-engine`) |
+|---|---|---|---|
+| How it protects | time limit + length limit, fails closed | linear-time matching, no backtracking | linear-time matching for regexes with the `l` flag |
+| JavaScript regex syntax | **all of it** (same engine as `RegExp`) | no backreferences, lookahead or lookbehind | no backreferences or lookahead; some other features rejected (see below) |
+| Malicious input costs | up to `timeoutMs` per value (sync: main thread; async: one worker) | proportional to input length | proportional to input length |
+| Installation | pure JavaScript, zero dependencies | native addon: downloads a prebuilt binary or compiles with `node-gyp` | built into Node.js, but needs a V8 flag on the whole process |
+| Status | stable API (SemVer) | mature, widely used | experimental V8 flag |
+| Best for | keeping existing patterns as they are, patterns from configuration, express-validator | new patterns you control, high-volume validation, when you can ship a native addon | experiments; not recommended in production |
+
+Checked on Node.js 22 with `re2` 1.27.2 (scripts not included; results may change with other
+versions):
+
+- `re2` and the `l` flag both rejected `(a)\1` and `(?=a)a` when the regex was created.
+  `re2` also rejected `(?<=a)b`; the `l` flag accepted it but rejected `\p{L}+` with the `u` flag.
+- `new RE2(...)` is not an instance of `RegExp`, so code that checks `instanceof RegExp` treats
+  it differently.
+- `--enable-experimental-regexp-engine-on-excessive-backtracks` switches to the linear engine
+  only for patterns it supports: `/^((a+)+)\1?$/` on 26 `a` characters plus `!` still took
+  about 4.6 s, while this package stopped it at the 50 ms timeout.
+
+**Rule of thumb:** if your patterns fit RE2's syntax and you can install a native addon, prefer
+`re2`: it fixes the problem instead of bounding it. Use this package when you need full
+JavaScript regex syntax, cannot rewrite or audit every pattern, or want a pure-JavaScript
+dependency — and keep writing patterns without nested quantifiers either way.
 
 ## Use cases
 
@@ -554,7 +585,8 @@ A frozen object with the default values listed above.
   and waiting time bounded, and everything fails closed.
 - **A timeout is a mitigation, not a fix.** Prefer patterns without nested quantifiers or
   overlapping alternatives, test them with long non-matching inputs, and consider a linear-time
-  engine such as [RE2](https://github.com/google/re2) for complex patterns.
+  engine such as [RE2](https://github.com/google/re2) for complex patterns (see
+  [Alternatives](#alternatives-re2-and-v8s-linear-engine)).
 - `maxLength` counts UTF-16 code units, not bytes or user-perceived characters.
 - Requires `worker_threads` (Node.js). If you bundle your server (webpack, esbuild…), mark this
   package as external so that `lib/worker.js` stays available at runtime.

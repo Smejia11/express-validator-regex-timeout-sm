@@ -79,6 +79,37 @@ npm install express-validator-regex-timeout-sm
 | Costo de arranque | ninguno | ≈ 30–50 ms por worker (primer uso o tras un timeout) |
 | Recomendado para | herramientas internas, scripts, poco tráfico | endpoints públicos |
 
+## Alternativas: RE2 y el motor lineal de V8
+
+Un timeout limita el daño; un **motor de tiempo lineal** elimina el backtracking catastrófico.
+Las dos opciones son válidas, para situaciones distintas:
+
+| | Este paquete | [`re2`](https://www.npmjs.com/package/re2) (bindings de Google RE2) | Motor lineal de V8 (`--enable-experimental-regexp-engine`) |
+|---|---|---|---|
+| Cómo protege | límite de tiempo y de longitud, falla cerrado | coincidencia en tiempo lineal, sin backtracking | coincidencia en tiempo lineal para regex con la bandera `l` |
+| Sintaxis de regex de JavaScript | **toda** (el mismo motor que `RegExp`) | sin backreferences, lookahead ni lookbehind | sin backreferences ni lookahead; rechaza otras funciones (ver abajo) |
+| Costo de una entrada maliciosa | hasta `timeoutMs` por valor (síncrono: hilo principal; asíncrono: un worker) | proporcional a la longitud | proporcional a la longitud |
+| Instalación | JavaScript puro, cero dependencias | addon nativo: descarga un binario precompilado o compila con `node-gyp` | incluido en Node.js, pero requiere una bandera de V8 para todo el proceso |
+| Estado | API estable (SemVer) | maduro y muy usado | bandera experimental de V8 |
+| Ideal para | conservar los patrones existentes, patrones de configuración, express-validator | patrones nuevos bajo tu control, mucho volumen, cuando puedes instalar un addon nativo | experimentos; no recomendado en producción |
+
+Comprobado en Node.js 22 con `re2` 1.27.2 (los scripts no están incluidos; puede cambiar en otras
+versiones):
+
+- `re2` y la bandera `l` rechazaron `(a)\1` y `(?=a)a` al crear la regex. `re2` también rechazó
+  `(?<=a)b`; la bandera `l` lo aceptó, pero rechazó `\p{L}+` con la bandera `u`.
+- `new RE2(...)` no es una instancia de `RegExp`: el código que comprueba `instanceof RegExp` la
+  trata distinto.
+- `--enable-experimental-regexp-engine-on-excessive-backtracks` solo cambia al motor lineal en los
+  patrones que este soporta: `/^((a+)+)\1?$/` con 26 `a` y un `!` tardó unos 4,6 s, mientras que
+  este paquete lo cortó en el timeout de 50 ms.
+
+**Regla práctica:** si tus patrones caben en la sintaxis de RE2 y puedes instalar un addon nativo,
+prefiere `re2`: resuelve el problema en lugar de acotarlo. Usa este paquete cuando necesites toda la
+sintaxis de regex de JavaScript, no puedas reescribir o auditar cada patrón, o quieras una
+dependencia en JavaScript puro. En ambos casos, sigue escribiendo patrones sin cuantificadores
+anidados.
+
 ## Casos de uso principales
 
 ```js
@@ -147,7 +178,8 @@ express-validator, pruebas y TypeScript.
 - El modo síncrono sigue gastando hasta `timeoutMs` de CPU del hilo principal por cada valor
   malicioso. En endpoints públicos usa `regexTimeoutAsync()` y añade rate limiting.
 - El timeout es una mitigación, no la solución de fondo: evita los cuantificadores anidados y las
-  alternativas que se solapan, o usa un motor lineal como RE2.
+  alternativas que se solapan, o usa un motor lineal como RE2 (ver
+  [Alternativas](#alternativas-re2-y-el-motor-lineal-de-v8)).
 - `maxLength` cuenta unidades UTF-16 (`string.length`): un emoji cuenta como 2.
 
 ## Prácticas de seguridad del proyecto

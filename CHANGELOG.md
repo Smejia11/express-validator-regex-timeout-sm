@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The release workflow no longer reads an `NPM_TOKEN` secret: it publishes only through npm
   trusted publishing (OIDC). No code changes.
 
+### Documentation
+
+- README (English and Spanish): new section comparing this package with `re2` and V8's
+  experimental linear regex engine, with the trade-offs checked on Node.js 22.
+
 ## [1.0.2] - 2026-12-08
 
 ### Changed
