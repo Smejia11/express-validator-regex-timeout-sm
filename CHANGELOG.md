@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.5] - 2026-12-08
+
+Documentation-only release, so the npm page shows the updated README with the OpenSSF Best
+Practices badge. No code changes.
+
 ### Documentation
 
 - OpenSSF Best Practices badge ("passing", project 17459) added to both READMEs and to
