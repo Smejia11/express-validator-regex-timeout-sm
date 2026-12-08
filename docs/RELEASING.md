@@ -8,14 +8,14 @@ this repository, the exact commit and the workflow run.
 ## One-time setup
 
 1. Enable two-factor authentication on your npm account.
-2. In the repository settings, create an environment called **`npm`** and add yourself as a
+2. In the repository settings, create an environment called **`Npm`** and add yourself as a
    required reviewer. Every publication will then wait for your approval.
 3. Configure the npm **trusted publisher** (OIDC, no tokens): on npmjs.com, open the package
    settings → *Trusted publishing* → *GitHub Actions*, and enter:
    - organization or user: `Smejia11`
    - repository: `express-validator-regex-timeout-sm`
    - workflow filename: `release.yml`
-   - environment: `npm`
+   - environment: `Npm` (same case as the GitHub environment)
 
    Trusted publishing needs npm CLI 11.5.1 or newer; the workflow uses Node.js 24, which ships with
    a recent npm, and checks the version before publishing.
@@ -53,8 +53,13 @@ version from the workflow with a short-lived token instead:
    - checks that the tag matches the version in `package.json`;
    - runs the test suite (and, when `package-lock.json` exists, `npm ci`, `npm audit signatures`
      and the Express tests);
-   - waits for approval in the `npm` environment;
-   - runs `npm publish --provenance --access public`.
+   - waits for approval in the `Npm` environment;
+   - runs `npm publish --provenance --access public`;
+   - checks that the registry recorded the provenance attestation for the new version, and fails
+     otherwise.
+
+Do not run `npm publish` from your machine: that version would have no provenance. 1.0.0 was
+published that way, which is why it has no attestation.
 
 ## Verifying a release
 

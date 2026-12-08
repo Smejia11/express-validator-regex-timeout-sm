@@ -4,7 +4,22 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.0.0] - Unreleased
+## [Unreleased]
+
+## [1.0.1] - 2026-12-08
+
+### Security
+
+- Releases are published only from the `Release` workflow with npm provenance. The workflow now
+  checks, after publishing, that the registry recorded the provenance attestation, and fails
+  otherwise. No code changes.
+
+### Fixed
+
+- Documentation no longer states that every release has provenance: 1.0.0 was published from a
+  developer machine without an attestation.
+
+## [1.0.0] - 2026-12-05
 
 ### Added
 

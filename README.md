@@ -569,7 +569,7 @@ and OWASP's
 This project follows the [OpenSSF](https://openssf.org/) recommendations taught in the Linux
 Foundation course *Developing Secure Software (LFD121)*: zero runtime dependencies, least privilege
 in the code and in CI, actions pinned by commit SHA, CodeQL, OpenSSF Scorecard, Dependabot,
-npm provenance, a security policy and a documented release process. See
+npm provenance (from 1.0.1), a security policy and a documented release process. See
 [docs/SECURITY-PRACTICES.md](docs/SECURITY-PRACTICES.md) for the full mapping.
 
 ## Compatibility

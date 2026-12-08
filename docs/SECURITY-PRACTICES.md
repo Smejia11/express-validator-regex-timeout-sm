@@ -41,7 +41,7 @@ be stored in the repository).
 | Registry signatures | CI runs `npm audit signatures` after installing development dependencies. |
 | Automated updates | Dependabot for npm and GitHub Actions (weekly, grouped). |
 | Dependency review | Pull requests that add vulnerable dependencies (moderate severity or higher) are blocked by `dependency-review-action`. |
-| Signed provenance | Releases are published from GitHub Actions with [npm provenance](https://docs.npmjs.com/generating-provenance-statements) (a signed SLSA attestation linking the package to this repository and workflow). |
+| Signed provenance | From 1.0.1, releases are published from GitHub Actions with [npm provenance](https://docs.npmjs.com/generating-provenance-statements) (a signed SLSA attestation linking the package to this repository and workflow), and the workflow checks that the registry recorded it. 1.0.0 was published manually and has no attestation. |
 | No long-lived publish tokens | The release workflow is ready for [npm trusted publishing](https://docs.npmjs.com/trusted-publishers) (OIDC), which removes the need for an npm token. |
 
 ## 3. CI/CD hardening
@@ -53,7 +53,7 @@ be stored in the repository).
 | No credential persistence | `actions/checkout` uses `persist-credentials: false`. |
 | No dangerous triggers | No `pull_request_target` or `workflow_run`; untrusted code never runs with secrets. |
 | Bounded jobs | `timeout-minutes` on every job and `concurrency` to cancel outdated runs. |
-| Protected releases | The publish job runs only for published GitHub releases, checks that the tag matches `package.json`, runs the tests first and uses the `npm` environment (which can require manual approval). |
+| Protected releases | The publish job runs only for published GitHub releases, checks that the tag matches `package.json`, runs the tests first and uses the `Npm` environment (which can require manual approval). |
 | Static analysis (SAST) | CodeQL with the `security-extended` query suite on every push, pull request and weekly. |
 | Security health metrics | OpenSSF Scorecard runs weekly and on pushes to `main`; results are published (badge) and uploaded to code scanning. |
 
@@ -83,7 +83,7 @@ table shows where each group of criteria is met, to make filling in the question
 | Change control: public version control, unique version numbers, SemVer, release notes | GitHub repository, `package.json` version, [CHANGELOG](../CHANGELOG.md) |
 | Reporting: bug-reporting process, vulnerability-reporting process, response times | GitHub issues, [SECURITY.md](../SECURITY.md) |
 | Quality: working build, automated test suite, tests for new functionality, warning flags | `npm test`, CI workflow, rule 2 of CONTRIBUTING, ESLint |
-| Security: secure development knowledge, good cryptographic practices (N/A: no cryptography), secured delivery, publicly known vulnerabilities fixed | This document, npm over HTTPS with provenance, SECURITY.md timelines |
+| Security: secure development knowledge, good cryptographic practices (N/A: no cryptography), secured delivery, publicly known vulnerabilities fixed | This document, npm over HTTPS with provenance (from 1.0.1), SECURITY.md timelines |
 | Analysis: static code analysis, dynamic analysis | CodeQL; the test suite exercises timeouts and malicious inputs |
 
 To get the badge: sign in at <https://www.bestpractices.dev/> with GitHub, add the project and
@@ -101,10 +101,10 @@ These settings live on GitHub or npm and must be enabled by the maintainer:
 - [ ] **Branch ruleset for `main`**: require a pull request with at least one approval, require
       the CI status checks to pass, block force pushes and deletions (Scorecard: Branch-Protection
       and Code-Review). Optionally require signed commits.
-- [ ] **Environment `npm`** (Settings → Environments) with required reviewers, so every
+- [ ] **Environment `Npm`** (Settings → Environments) with required reviewers, so every
       publication needs a manual approval.
 - [ ] **npm trusted publisher** for this package: GitHub Actions, repository
-      `Smejia11/express-validator-regex-timeout-sm`, workflow `release.yml`, environment `npm`.
+      `Smejia11/express-validator-regex-timeout-sm`, workflow `release.yml`, environment `Npm`.
       Then, in the package settings on npmjs.com, require two-factor authentication and disallow
       tokens. See [RELEASING.md](RELEASING.md).
 - [ ] **OpenSSF Best Practices badge** (section 5).
