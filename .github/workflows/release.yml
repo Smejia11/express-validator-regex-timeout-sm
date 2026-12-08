@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 20
     # Configure this environment with required reviewers: every publication
     # then needs a manual approval.
-    environment: npm
+    environment: Npm
     permissions:
       contents: read
       # OIDC token for npm trusted publishing and provenance.

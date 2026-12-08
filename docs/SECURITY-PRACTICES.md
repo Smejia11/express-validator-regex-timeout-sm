@@ -53,7 +53,7 @@ be stored in the repository).
 | No credential persistence | `actions/checkout` uses `persist-credentials: false`. |
 | No dangerous triggers | No `pull_request_target` or `workflow_run`; untrusted code never runs with secrets. |
 | Bounded jobs | `timeout-minutes` on every job and `concurrency` to cancel outdated runs. |
-| Protected releases | The publish job runs only for published GitHub releases, checks that the tag matches `package.json`, runs the tests first and uses the `npm` environment (which can require manual approval). |
+| Protected releases | The publish job runs only for published GitHub releases, checks that the tag matches `package.json`, runs the tests first and uses the `Npm` environment (which can require manual approval). |
 | Static analysis (SAST) | CodeQL with the `security-extended` query suite on every push, pull request and weekly. |
 | Security health metrics | OpenSSF Scorecard runs weekly and on pushes to `main`; results are published (badge) and uploaded to code scanning. |
 
@@ -101,10 +101,10 @@ These settings live on GitHub or npm and must be enabled by the maintainer:
 - [ ] **Branch ruleset for `main`**: require a pull request with at least one approval, require
       the CI status checks to pass, block force pushes and deletions (Scorecard: Branch-Protection
       and Code-Review). Optionally require signed commits.
-- [ ] **Environment `npm`** (Settings → Environments) with required reviewers, so every
+- [ ] **Environment `Npm`** (Settings → Environments) with required reviewers, so every
       publication needs a manual approval.
 - [ ] **npm trusted publisher** for this package: GitHub Actions, repository
-      `Smejia11/express-validator-regex-timeout-sm`, workflow `release.yml`, environment `npm`.
+      `Smejia11/express-validator-regex-timeout-sm`, workflow `release.yml`, environment `Npm`.
       Then, in the package settings on npmjs.com, require two-factor authentication and disallow
       tokens. See [RELEASING.md](RELEASING.md).
 - [ ] **OpenSSF Best Practices badge** (section 5).
