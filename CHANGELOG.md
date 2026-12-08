@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Threat model T24: the `main` ruleset now requires 8 status checks; the macOS and Windows test
   jobs still run on every pull request but no longer block merging.
 - Secret scanning and push protection confirmed enabled; checklist and threat model updated.
+- Two-factor authentication confirmed on the maintainer's GitHub and npm accounts; the
+  maintainer checklist in SECURITY-PRACTICES.md is now complete.
 
 ## [1.0.4] - 2026-12-08
 
