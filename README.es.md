@@ -188,7 +188,8 @@ express-validator, pruebas y TypeScript.
 
 El proyecto aplica las recomendaciones de la [OpenSSF](https://openssf.org/) que se enseñan en el
 curso *Developing Secure Software (LFD121)* de la Linux Foundation. El detalle está en
-[docs/SECURITY-PRACTICES.md](docs/SECURITY-PRACTICES.md).
+[docs/SECURITY-PRACTICES.md](docs/SECURITY-PRACTICES.md). El modelo de amenazas (activos, fronteras de
+confianza y qué queda dentro y fuera del alcance) está en [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md).
 
 Para reportar una vulnerabilidad, sigue [SECURITY.md](SECURITY.md) (de forma privada, nunca en un
 issue público).

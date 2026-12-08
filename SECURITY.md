@@ -56,6 +56,9 @@ Out of scope:
 - denial of service that only consumes the resources allowed by the documented limits
   (`timeoutMs`, pool `size`, `maxQueue`, `maxWaitMs`).
 
+The full threat model, including the reasons for each out-of-scope item, is in
+[docs/THREAT-MODEL.md](docs/THREAT-MODEL.md).
+
 ## Verifying releases
 
 Starting with 1.0.1, releases are published from GitHub Actions with npm provenance, and the
