@@ -100,7 +100,7 @@ These settings live on GitHub or npm and must be enabled by the maintainer:
 - [x] **Private vulnerability reporting** enabled in the repository's security settings (used by SECURITY.md).
 - [x] **Dependency graph** enabled (the *Dependency review* workflow needs it), plus
       **Dependabot alerts** and **Dependabot security updates**.
-- [ ] **Secret scanning** and **push protection** enabled.
+- [x] **Secret scanning** and **push protection** enabled (Secret Protection, confirmed 2026-12-08).
 - [x] **Branch ruleset for `main`**: require a pull request, require the CI status checks to pass,
       block force pushes and deletions (Scorecard: Branch-Protection). Required approvals stay at 0
       while there is a single maintainer, who cannot approve their own pull requests; raise it to 1
