@@ -69,7 +69,7 @@ process through it.
 | TB2 | Main thread → regex engine | Untrusted input | Time limit: `node:vm` timeout (`lib/sync.js`) or worker termination (`lib/pool.js`). |
 | TB3 | Main thread ↔ worker | `{id, source, flags, input}` and `{id, ok, matched/error}` | Both sides validate messages; worker started with `env: {}`, no `argv`/`execArgv`, `resourceLimits`; replies matched by task id. |
 | TB4 | Library → application | Errors and hook `info` | Generic messages, input length instead of input; hooks cannot break validation. |
-| TB5 | Pull request → `main` | Code, workflows, dependencies | CI, CodeQL, Dependency review, pinned actions, no `pull_request_target`. |
+| TB5 | Pull request → `main` | Code, workflows, dependencies | Ruleset `main` requires a pull request and the CI, CodeQL and Dependency review checks; pinned actions, no `pull_request_target`. |
 | TB6 | `main` → npm | Package tarball | Release only from `release.yml`, manual approval (`Npm` environment), OIDC trusted publishing, provenance, tag = version check. |
 
 ## 5. Assumptions
@@ -125,7 +125,7 @@ limit, by design), **Open** (action recommended, see [section 9](#9-open-items))
 | T21 | Wrong code published under a version number (tag on the wrong commit) | Tag must equal `v` + `package.json` version; tests run before publishing. | `release.yml` | Mitigated |
 | T22 | Compromised GitHub Action or dependency in CI (CWE-829) | Actions pinned by commit SHA; `npm ci` with lockfile; `npm audit signatures`; `ignore-scripts=true`; Dependabot with a 7-day cooldown; Dependency review on PRs. | Workflows, `.npmrc`, `.github/dependabot.yml` | Mitigated |
 | T23 | A pull request runs untrusted code with secrets or write tokens | No `pull_request_target`/`workflow_run`; `permissions: contents: read`; `persist-credentials: false`. | Workflows | Mitigated |
-| T24 | A single maintainer merges unreviewed changes to `main` (Scorecard: Code-Review, Branch-Protection) | CI and CodeQL run on every PR, but no ruleset requires them. No repository rulesets were found on 2026-12-08. | GitHub API | **Open** |
+| T24 | A single maintainer merges unreviewed changes to `main` (Scorecard: Code-Review, Branch-Protection) | Repository ruleset `main` (active, empty bypass list, created 2026-12-08): changes only through pull requests, squash merge only, conversations resolved; 10 required status checks (6 `Test` jobs, `Lint, types, coverage and Express integration`, both CodeQL `Analyze` jobs, `Dependency review`) with the branch up to date; no force pushes or deletion. Required approvals: 0, because GitHub does not let an author approve their own pull request, so a second reviewer is still missing. | GitHub API (`rules/branches/main`) | Mitigated (residual: no independent review) |
 | T25 | Runtime dependency added by mistake | Test asserts zero runtime dependencies and no install scripts; `files` allowlist checked with `npm pack --dry-run`. | `test/integration/package.test.js` | Mitigated |
 
 ## 7. Past issues, grouped
@@ -171,7 +171,6 @@ libraries; each one has a regression test.
 
 | ID | Action | Priority |
 |---|---|---|
-| T24 | Add a ruleset for `main`: require pull requests, the CI status checks and no force pushes. Required approvals are not practical with one maintainer. | Medium |
 | — | Confirm that secret scanning and push protection are enabled (could not be checked through the API). | Low |
 | — | Apply for the OpenSSF Best Practices badge (SECURITY-PRACTICES.md section 5). | Low |
 
@@ -179,6 +178,7 @@ libraries; each one has a regression test.
 
 - A new option, entry point or execution mode (for example a new engine).
 - A change in `lib/pool.js`, `lib/sync.js` or `lib/worker.js`.
-- A change in `release.yml` or in the repository or npm settings it relies on.
+- A change in `release.yml` or in the repository or npm settings it relies on, including the `main` ruleset or its
+  required checks (for example after renaming a CI job or changing the Node.js matrix).
 - A new major version of Node.js in the CI matrix.
 - Any security report, accepted or not.

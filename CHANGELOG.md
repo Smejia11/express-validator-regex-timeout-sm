@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+
+- Threat model: T24 (unreviewed changes to `main`) is now mitigated by the `main` ruleset
+  (pull requests and required checks, no force pushes; residual risk: no independent review); the open item
+  was removed.
+
 ## [1.0.4] - 2026-12-08
 
 ### Security
