@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-08
+
 ### Changed
 
 - The release workflow waits up to about 10 minutes for the registry to show the provenance
