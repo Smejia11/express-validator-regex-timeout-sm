@@ -70,7 +70,17 @@ jobs:
       # Uses npm trusted publishing (OIDC) when it is configured on npmjs.com.
       # NPM_TOKEN is only needed for the very first publication (see docs/RELEASING.md).
       - name: Publish with provenance
-        run: npm publish --provenance --access public
+        # Skip when this version is already on the registry, so "Re-run failed
+        # jobs" after a failed verification only verifies again (npm never lets
+        # a version be published twice).
+        run: |
+          NAME="$(node -p "require('./package.json').name")"
+          VERSION="$(node -p "require('./package.json').version")"
+          if [ -n "$(npm view "$NAME@$VERSION" version 2>/dev/null || true)" ]; then
+            echo "::notice::$NAME@$VERSION is already on the registry; skipping npm publish"
+          else
+            npm publish --provenance --access public
+          fi
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
