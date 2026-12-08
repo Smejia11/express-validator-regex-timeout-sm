@@ -96,7 +96,7 @@ example the test policy, the reporting process or the release process), update t
 
 These settings live on GitHub or npm and must be enabled by the maintainer:
 
-- [ ] **Two-factor authentication** on the GitHub and npm accounts.
+- [x] **Two-factor authentication** on the GitHub and npm accounts (confirmed 2026-12-08).
 - [x] **Private vulnerability reporting** enabled in the repository's security settings (used by SECURITY.md).
 - [x] **Dependency graph** enabled (the *Dependency review* workflow needs it), plus
       **Dependabot alerts** and **Dependabot security updates**.
