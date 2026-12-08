@@ -1,6 +1,6 @@
 {
   "name": "express-validator-regex-timeout-sm",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "ReDoS-safe regex validation for express-validator: run patterns with a timeout (sync with node:vm or async in a worker thread pool) so a malicious input can't freeze your Node.js server.",
   "keywords": [
     "express",

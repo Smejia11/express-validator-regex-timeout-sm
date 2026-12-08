@@ -144,6 +144,8 @@ const isPhone = regexTimeout(/\+?[0-9]{7,15}/, {
 
 // 6. Detectar intentos de ReDoS y responder 503 si no se pudo validar
 const isCode = regexTimeoutAsync(/[A-Z0-9]{8}/, {
+  // info.path puede traer texto del cliente (con body('items.*'), las claves que envió); llega
+  // escapado (caracteres de control como \uXXXX) y cortado a 200 caracteres, listo para el log.
   onTimeout: (info) => logger.warn({ campo: info.path, longitud: info.inputLength }, 'Posible ReDoS'),
   onUnavailable: (info, meta) => { meta.req.validationUnavailable = true; },
 });

@@ -5,7 +5,7 @@ threats are mitigated and how, and which threats are deliberately out of scope. 
 [SECURITY.md](../SECURITY.md) (how to report) and [SECURITY-PRACTICES.md](SECURITY-PRACTICES.md)
 (how the project is built).
 
-- **Version covered:** 1.0.3 (`main` at the time of writing). Review it when a trigger in
+- **Version covered:** 1.0.4 (`main` at the time of writing). Review it when a trigger in
   [section 10](#10-when-to-review-this-document) happens.
 - **Built from:** the source in `lib/` and `esm/`, the README, SECURITY.md, SECURITY-PRACTICES.md,
   RELEASING.md, BENCHMARK.md, the test suite, the CI workflows and the git history. The public
@@ -113,7 +113,7 @@ limit, by design), **Open** (action recommended, see [section 9](#9-open-items))
 |---|---|---|---|---|
 | T15 | Input or pattern leaks through error messages (CWE-209) | Generic, configurable messages; `RegexTimeoutError` carries the input length only. | `test/unit/regex-timeout.test.js` ("never echoes the input or the pattern") | Mitigated |
 | T16 | Hooks leak the input into logs (CWE-532) | Hook `info` carries `inputLength`, never the input. | `test/unit/regex-timeout.test.js` ("receives diagnostics but never the input value") | Mitigated |
-| T17 | **Request-controlled field names reach hooks through `info.path` and can forge log lines (CWE-117)** | None in the library yet. With wildcards such as `body('items.*')`, express-validator builds `path` from the request's object keys. Checked on 1.0.3: a key containing `\n2026-01-01 INFO admin login ok` reached `info.path` unchanged. | Reproduced locally; no test yet | **Open** |
+| T17 | Request-controlled field names reach hooks through `info.path` and forge log lines (CWE-117) | With wildcards such as `body('items.*')`, express-validator builds `path` from the request's object keys. Up to 1.0.3 they reached `info.path` unchanged. From 1.0.4, `path` and `location` are escaped (control, line-separator and bidirectional characters as `\uXXXX`, backslashes as `\\`) and cut to 200 characters. | `test/unit/regex-timeout*.test.js` ("escapes request-controlled text") | Mitigated (1.0.4) |
 | T18 | A failing hook (throw or rejected promise) breaks validation or floods logs | Hooks wrapped; failures reported once per hook as a process warning. | `test/unit/regex-timeout.test.js` (hook tests) | Mitigated |
 
 ### 6.3 Supply chain and release
@@ -150,7 +150,7 @@ libraries; each one has a regression test.
 
 - Any way to block the event loop for much longer than `timeoutMs`, or at all in async mode.
 - Any value accepted when it should be rejected.
-- Input data reaching error messages, hook `info` or logs (including T17).
+- Input data reaching error messages, hook `info` or logs.
 - A crash of the host process caused by input data.
 - Anything that lets code reach npm without passing through `release.yml` and the maintainer's
   approval.
@@ -171,7 +171,6 @@ libraries; each one has a regression test.
 
 | ID | Action | Priority |
 |---|---|---|
-| T17 | Sanitize `info.path` before passing it to hooks (escape control characters and cap its length), add a regression test, and document that `path` can contain request-controlled names. | Medium: affects users who log `info.path` with plain-text loggers. |
 | T24 | Add a ruleset for `main`: require pull requests, the CI status checks and no force pushes. Required approvals are not practical with one maintainer. | Medium |
 | — | Confirm that secret scanning and push protection are enabled (could not be checked through the API). | Low |
 | — | Apply for the OpenSSF Best Practices badge (SECURITY-PRACTICES.md section 5). | Low |
