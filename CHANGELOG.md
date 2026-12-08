@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+
+- New threat model in `docs/THREAT-MODEL.md`: assets, actors, trust boundaries, threats with
+  their mitigations and tests, past release issues, and what is in and out of scope.
+
 ## [1.0.3] - 2026-12-08
 
 ### Security

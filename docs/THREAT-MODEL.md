@@ -1,0 +1,185 @@
+# Threat model
+
+This document says what the package protects, against whom, where the trust boundaries are, which
+threats are mitigated and how, and which threats are deliberately out of scope. It complements
+[SECURITY.md](../SECURITY.md) (how to report) and [SECURITY-PRACTICES.md](SECURITY-PRACTICES.md)
+(how the project is built).
+
+- **Version covered:** 1.0.3 (`main` at the time of writing). Review it when a trigger in
+  [section 10](#10-when-to-review-this-document) happens.
+- **Built from:** the source in `lib/` and `esm/`, the README, SECURITY.md, SECURITY-PRACTICES.md,
+  RELEASING.md, BENCHMARK.md, the test suite, the CI workflows and the git history. The public
+  history starts on 2026-12-05 with a single import commit, so earlier development history is not
+  available. No security advisories have been published and no issues have been reported.
+
+## 1. System context
+
+The package is a library, not a service. It runs inside the host application's Node.js process.
+
+```mermaid
+flowchart LR
+  A[Attacker / any HTTP client] -- "request: body, query, params, headers, cookies" --> APP
+  subgraph HOST[Host application process]
+    APP[Express + express-validator] -- "value, meta" --> V[regexTimeout / regexTimeoutAsync]
+    V -- "checks: type, maxLength" --> V
+    V -- "sync" --> VM["node:vm runner (main thread, timeout)"]
+    V -- "async: source, flags, input" --> POOL[RegexWorkerPool]
+    POOL -- "postMessage" --> W["Worker thread (env {}, resourceLimits)"]
+    V -- "info: code, pattern, inputLength, path" --> HOOKS[onTimeout / onUnavailable hooks]
+    HOOKS --> LOGS[(Application logs / metrics)]
+  end
+  DEV[Developer] -- "patterns, options" --> V
+  CFG[(Trusted configuration)] -- "patterns" --> V
+  subgraph SUPPLY[Supply chain]
+    GH[GitHub repo + Actions] -- "OIDC, provenance, manual approval" --> NPM[(npm registry)]
+  end
+  NPM -- "npm install" --> HOST
+```
+
+## 2. Assets
+
+| Asset | Why it matters |
+|---|---|
+| Availability of the host process (event loop) | One blocked event loop stops every request, timer and health check. This is the asset the package exists to protect. |
+| Correctness of validation | A value that should be rejected but is accepted reaches business logic (injection, bad data). |
+| Confidentiality of request data | Validated values can contain personal data or secrets; they must not leak through errors, hooks or logs. |
+| Integrity of logs | Operators rely on logs written from hook data to detect attacks. |
+| Integrity of the published package | Every application that installs the package runs its code with full privileges. |
+| Maintainer credentials | GitHub and npm accounts control what gets published. |
+
+## 3. Actors and entry points
+
+| Actor | Trust | Entry points |
+|---|---|---|
+| Remote client (possibly an attacker) | Untrusted | The `value` passed to a validator (any type, any length up to the host's body limit); `meta.path` and `meta.location` built by express-validator from the request. |
+| Application developer | Trusted | Patterns, options, hooks, pool configuration, `testWithTimeout*`, `RegexWorkerPool#test`. |
+| Configuration store | Trusted (documented) | Patterns loaded from configuration (README use case 12). |
+| Contributor | Untrusted until reviewed | Pull requests (code, workflows, dependencies). |
+| Dependency and action authors | Partially trusted | Development dependencies and GitHub Actions used in CI. |
+| Maintainer | Trusted | Merges to `main`, GitHub releases, deployment approval in the `Npm` environment. |
+
+Note: the published package has zero runtime dependencies, so no third-party code runs in the host
+process through it.
+
+## 4. Trust boundaries
+
+| # | Boundary | What crosses it | Controls |
+|---|---|---|---|
+| TB1 | Request → validator | Untrusted value and request-derived `meta` | Type allowlist and `maxLength` before any regex (`checkValue` in `lib/validators.js`). |
+| TB2 | Main thread → regex engine | Untrusted input | Time limit: `node:vm` timeout (`lib/sync.js`) or worker termination (`lib/pool.js`). |
+| TB3 | Main thread ↔ worker | `{id, source, flags, input}` and `{id, ok, matched/error}` | Both sides validate messages; worker started with `env: {}`, no `argv`/`execArgv`, `resourceLimits`; replies matched by task id. |
+| TB4 | Library → application | Errors and hook `info` | Generic messages, input length instead of input; hooks cannot break validation. |
+| TB5 | Pull request → `main` | Code, workflows, dependencies | CI, CodeQL, Dependency review, pinned actions, no `pull_request_target`. |
+| TB6 | `main` → npm | Package tarball | Release only from `release.yml`, manual approval (`Npm` environment), OIDC trusted publishing, provenance, tag = version check. |
+
+## 5. Assumptions
+
+1. Patterns come from developers or trusted configuration, never from request data.
+2. V8 checks for interrupts while a regular expression backtracks, so `node:vm`'s timeout and
+   `worker.terminate()` stop a runaway match. The CI matrix (Node.js 20–26) and the timeout tests
+   would detect a change in this behaviour.
+3. The host application limits the request body size (for example `express.json({ limit })`);
+   `maxLength` only applies once the value reaches the validator.
+4. The host application applies rate limiting on public endpoints (documented in the README).
+5. Maintainer accounts use two-factor authentication.
+
+## 6. Threats and mitigations
+
+Status: **Mitigated** (controls in place, residual risk accepted), **Accepted** (documented
+limit, by design), **Open** (action recommended, see [section 9](#9-open-items)).
+
+### 6.1 Validator and engine
+
+| ID | Threat (CWE) | Mitigation | Evidence | Status |
+|---|---|---|---|---|
+| T1 | Catastrophic backtracking blocks the event loop (CWE-1333) | `timeoutMs` (default 50 ms) via `node:vm` or worker termination; `maxLength` (default 1000) before the regex. | `test/unit/regex-timeout*.test.js`; [BENCHMARK.md](BENCHMARK.md) section 3 | Mitigated |
+| T2 | Sync mode still blocks the event loop for up to `timeoutMs` per malicious value; many requests degrade the service (CWE-400) | Documented: use `regexTimeoutAsync()` on public endpoints, small `timeoutMs`, rate limiting. | README "Security model and limitations"; BENCHMARK.md (≈ 51 ms blocked per value) | Accepted |
+| T3 | Sustained attack saturates the worker pool; valid values wait and then fail with `ERR_REGEX_QUEUE_TIMEOUT` (CWE-770) | Bounded `size`, `maxQueue`, `maxWaitMs`; fail closed; dedicated pools per endpoint; rate limiting. | `test/unit/pool.test.js`; BENCHMARK.md section 4 | Accepted |
+| T4 | Value accepted because the pattern only matches part of it (missing anchors, `^a\|b$` precedence) (CWE-185) | `fullMatch: true` by default wraps the pattern as `^(?:…)$`. | `test/unit/options.test.js` ("precedence trap") | Mitigated |
+| T5 | `m` flag turns anchors into line anchors: `"evil\nvalid"` passes (CWE-20) | `m` rejected with `fullMatch`. | `test/unit/options.test.js` | Mitigated |
+| T6 | Pattern text escapes the wrapper (`a)\|(.*` → `^(?:a)\|(.*)$`) | Pattern compiled as written first; invalid patterns throw before wrapping. | `test/unit/options.test.js` | Mitigated |
+| T7 | Non-string values coerced to strings (`?q=a&q=b`, `{"$ne": ""}`, numbers) bypass validation (CWE-20, CWE-843) | Type allowlist: only primitive strings are evaluated. | `test/unit/regex-timeout*.test.js` | Mitigated |
+| T8 | Stateful `g`/`y` flags make `test()` alternate between results (`lastIndex`) | Rejected at creation and again inside the worker. | `test/unit/options.test.js`, `lib/worker.js` | Mitigated |
+| T9 | A caller-supplied `RegExp` with an overridden `exec` changes results | The package always builds its own `RegExp` from `source` and `flags`. | `test/unit/options.test.js` | Mitigated |
+| T10 | Options changed after validation through getters (CWE-367) or polluted through `__proto__` (CWE-1321) | Options read once into null-prototype objects; unknown keys rejected. | `lib/options.js` `readOptions`; unknown keys tested in `test/unit/options.test.js` (no test for getters yet) | Mitigated |
+| T11 | Sync and async modes disagree on a value | Same compiled source and flags in both; differential tests with thousands of seeded inputs. | `test/unit/differential.test.js` | Mitigated |
+| T12 | Engine or worker failure (stack overflow, OOM, crash) accepts the value or crashes the host (CWE-755) | Fail closed: every error rejects the value; worker limits; very small `stackSizeMb` rejected because it can crash Node.js. | `test/unit/pool-faults.test.js` | Mitigated |
+| T13 | Code injection through the `node:vm` runner (CWE-94) | The script is a constant (`re.test(input)`); input is data; null-prototype context; string code generation disabled. `node:vm` is not used as a sandbox. | `lib/sync.js` | Mitigated |
+| T14 | Worker inherits secrets or debug flags from the host (CWE-250) | `env: {}`, `argv: []`, `execArgv: []`, `stdin: false`. | `test/unit/pool-faults.test.js` | Mitigated |
+
+### 6.2 Errors, hooks and logs
+
+| ID | Threat (CWE) | Mitigation | Evidence | Status |
+|---|---|---|---|---|
+| T15 | Input or pattern leaks through error messages (CWE-209) | Generic, configurable messages; `RegexTimeoutError` carries the input length only. | `test/unit/regex-timeout.test.js` ("never echoes the input or the pattern") | Mitigated |
+| T16 | Hooks leak the input into logs (CWE-532) | Hook `info` carries `inputLength`, never the input. | `test/unit/regex-timeout.test.js` ("receives diagnostics but never the input value") | Mitigated |
+| T17 | **Request-controlled field names reach hooks through `info.path` and can forge log lines (CWE-117)** | None in the library yet. With wildcards such as `body('items.*')`, express-validator builds `path` from the request's object keys. Checked on 1.0.3: a key containing `\n2026-01-01 INFO admin login ok` reached `info.path` unchanged. | Reproduced locally; no test yet | **Open** |
+| T18 | A failing hook (throw or rejected promise) breaks validation or floods logs | Hooks wrapped; failures reported once per hook as a process warning. | `test/unit/regex-timeout.test.js` (hook tests) | Mitigated |
+
+### 6.3 Supply chain and release
+
+| ID | Threat (CWE) | Mitigation | Evidence | Status |
+|---|---|---|---|---|
+| T19 | Malicious code published to npm from a stolen token or developer machine (CWE-506) | Trusted publishing (OIDC) only, no `NPM_TOKEN`; npm package set to require 2FA and disallow tokens; manual approval in the `Npm` environment; tags limited to `v*`. | `release.yml`, [RELEASING.md](RELEASING.md) | Mitigated |
+| T20 | Users cannot tell whether a version was built from this repository | npm provenance (Sigstore, SLSA v1) from 1.0.1; the workflow fails if the registry does not show it. | `release.yml` verification step | Mitigated (1.0.0 has no provenance) |
+| T21 | Wrong code published under a version number (tag on the wrong commit) | Tag must equal `v` + `package.json` version; tests run before publishing. | `release.yml` | Mitigated |
+| T22 | Compromised GitHub Action or dependency in CI (CWE-829) | Actions pinned by commit SHA; `npm ci` with lockfile; `npm audit signatures`; `ignore-scripts=true`; Dependabot with a 7-day cooldown; Dependency review on PRs. | Workflows, `.npmrc`, `.github/dependabot.yml` | Mitigated |
+| T23 | A pull request runs untrusted code with secrets or write tokens | No `pull_request_target`/`workflow_run`; `permissions: contents: read`; `persist-credentials: false`. | Workflows | Mitigated |
+| T24 | A single maintainer merges unreviewed changes to `main` (Scorecard: Code-Review, Branch-Protection) | CI and CodeQL run on every PR, but no ruleset requires them. No repository rulesets were found on 2026-12-08. | GitHub API | **Open** |
+| T25 | Runtime dependency added by mistake | Test asserts zero runtime dependencies and no install scripts; `files` allowlist checked with `npm pack --dry-run`. | `test/integration/package.test.js` | Mitigated |
+
+## 7. Past issues, grouped
+
+All recorded issues so far are in the release pipeline and its documentation. None was a
+vulnerability in the published code.
+
+| Class | What happened | Fix |
+|---|---|---|
+| Unverifiable artifact | 1.0.0 was published from a developer machine, without provenance, while the docs promised provenance. | 1.0.1: release only from `release.yml`, provenance verification, docs corrected. |
+| Long-lived credential | The workflow read an `NPM_TOKEN` secret as a fallback. | Removed after 1.0.2; npm set to disallow tokens. |
+| Release integrity | The first `v1.0.2` release pointed to a commit still at 1.0.1. | Caught by the tag = version check; release recreated. |
+| CI reliability | Verification failed falsely because npm's review took more than a minute; a re-run would have tried to republish. | Wait up to 10 minutes; skip `npm publish` when the version exists. |
+| Security tooling off | Dependency review failed with "Forbidden" because the dependency graph was disabled. | Dependency graph, Dependabot alerts and private vulnerability reporting enabled. |
+
+The code-level defences in section 6.1 (T4–T10) target bug classes that are common in validation
+libraries; each one has a regression test.
+
+## 8. What we care about, and what we do not
+
+**In scope** (matches [SECURITY.md](../SECURITY.md)):
+
+- Any way to block the event loop for much longer than `timeoutMs`, or at all in async mode.
+- Any value accepted when it should be rejected.
+- Input data reaching error messages, hook `info` or logs (including T17).
+- A crash of the host process caused by input data.
+- Anything that lets code reach npm without passing through `release.yml` and the maintainer's
+  approval.
+
+**Out of scope, and why:**
+
+| Not covered | Reason |
+|---|---|
+| Malicious patterns | Patterns are code written by developers. An attacker who controls the pattern can already make it accept anything. |
+| Escaping `node:vm` | `node:vm` is only used for its timeout; no untrusted code runs in it. |
+| Denial of service within the documented limits (`timeoutMs`, `size`, `maxQueue`, `maxWaitMs`) | Bounding the cost of an attack is the goal; removing it needs a linear-time engine (`re2`) or rate limiting in the host. |
+| Request body size before validation | Set by the host's body parser. |
+| Timing differences between matching and non-matching values | The input belongs to the client sending it; the pattern is not secret. |
+| Vulnerabilities in Node.js, V8 or express-validator | Report them upstream. This model documents the assumptions it makes about them (section 5). |
+| A fully compromised maintainer account with 2FA bypassed | Partly mitigated by the manual approval and provenance, which make such a release visible; not preventable from this repository. |
+
+## 9. Open items
+
+| ID | Action | Priority |
+|---|---|---|
+| T17 | Sanitize `info.path` before passing it to hooks (escape control characters and cap its length), add a regression test, and document that `path` can contain request-controlled names. | Medium: affects users who log `info.path` with plain-text loggers. |
+| T24 | Add a ruleset for `main`: require pull requests, the CI status checks and no force pushes. Required approvals are not practical with one maintainer. | Medium |
+| — | Confirm that secret scanning and push protection are enabled (could not be checked through the API). | Low |
+| — | Apply for the OpenSSF Best Practices badge (SECURITY-PRACTICES.md section 5). | Low |
+
+## 10. When to review this document
+
+- A new option, entry point or execution mode (for example a new engine).
+- A change in `lib/pool.js`, `lib/sync.js` or `lib/worker.js`.
+- A change in `release.yml` or in the repository or npm settings it relies on.
+- A new major version of Node.js in the CI matrix.
+- Any security report, accepted or not.

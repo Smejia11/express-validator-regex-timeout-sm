@@ -604,7 +604,8 @@ This project follows the [OpenSSF](https://openssf.org/) recommendations taught 
 Foundation course *Developing Secure Software (LFD121)*: zero runtime dependencies, least privilege
 in the code and in CI, actions pinned by commit SHA, CodeQL, OpenSSF Scorecard, Dependabot,
 npm provenance (from 1.0.1), a security policy and a documented release process. See
-[docs/SECURITY-PRACTICES.md](docs/SECURITY-PRACTICES.md) for the full mapping.
+[docs/SECURITY-PRACTICES.md](docs/SECURITY-PRACTICES.md) for the full mapping. The threat model (assets, trust boundaries, threats in and out of scope) is in
+[docs/THREAT-MODEL.md](docs/THREAT-MODEL.md).
 
 ## Compatibility
 
