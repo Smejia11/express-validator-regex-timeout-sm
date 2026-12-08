@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The release workflow waits up to about 10 minutes for the registry to show the provenance
   attestation. For 1.0.1 it gave up after one minute and reported a false failure, although the
   package and its attestation were published correctly.
+- The publish step skips `npm publish` when the version is already on the registry, so a failed
+  verification can be retried with "Re-run failed jobs" without trying to publish again.
 
 ## [1.0.1] - 2026-12-08
 
