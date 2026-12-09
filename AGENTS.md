@@ -1,0 +1,84 @@
+# AGENTS.md
+
+Instructions for AI coding agents working on this repository. Humans: see
+[CONTRIBUTING.md](CONTRIBUTING.md); this file follows it and adds what an agent cannot infer.
+
+## Project
+
+`express-validator-regex-timeout-sm` is a Node.js library (CommonJS, no build step) that runs
+regular expressions with a time limit, so a malicious input cannot block the event loop (ReDoS):
+synchronously with `node:vm`, or asynchronously in a worker thread pool. It is published to npm.
+
+| Path | Contents |
+| --- | --- |
+| `lib/` | Implementation (`index.js` exports everything) and types (`index.d.ts`) |
+| `esm/` | ESM entry point: re-exports `lib/`, no second copy of the code |
+| `test/unit`, `test/integration` | Tests without dependencies (`npm test`) |
+| `test/express`, `test/types`, `test/fuzz` | Tests that need `npm ci` |
+| `docs/` | Threat model, security practices, release process, benchmark |
+
+## Setup and commands
+
+Node.js 20 or newer. `.npmrc` sets `ignore-scripts=true`; keep it.
+
+```sh
+npm ci               # exact versions from package-lock.json
+npm test             # unit + integration; needs no dependencies at all
+npm run test:all     # + Express, TypeScript types and fuzz tests
+npm run lint
+npm run test:fuzz    # FUZZ_RUNS_FACTOR=10 for a longer search; FUZZ_SEED=<seed> replays a failure
+```
+
+Before proposing a change, run `npm run lint` and `npm run test:all`, and report the results.
+
+## Rules
+
+1. **No runtime dependencies.** `dependencies` stays empty. A new development dependency needs a
+   reason in the pull request.
+2. **`npm test` must keep working without `npm ci`.** Tests that need a package go in
+   `test/express`, `test/types` or `test/fuzz`.
+3. **Secure defaults stay as they are**: timeout, `maxLength`, full match, type checks and
+   fail-closed behaviour. Do not weaken them without an issue first.
+4. **Never leak input.** Error messages, `RegexTimeoutError` and hook information carry the input
+   length, never the input. Request metadata given to hooks is escaped (see T17).
+5. **Every bug fix comes with a test that fails without the fix.** Keep tests deterministic: no
+   real network, generous timing margins.
+6. **Code style is enforced by ESLint** (`eslint.config.js`): every `.js` file starts with
+   `'use strict';`; no `eval`, `new Function` or similar.
+7. **A new export** goes in `lib/index.js`, `lib/index.d.ts`, `esm/index.mjs` and
+   `esm/index.d.mts`, with a test in `test/integration/exports.test.*` and `test/types`.
+8. **Keep the docs in sync** in the same pull request: README.md and README.es.md, `CHANGELOG.md`
+   under `[Unreleased]`, and, for anything security-related, `docs/THREAT-MODEL.md` and
+   `docs/SECURITY-PRACTICES.md`.
+9. **Data only from the repository or the maintainer.** Do not invent metrics, versions or dates;
+   mark anything unverified as `[VERIFICAR]`.
+
+## CI and repository settings
+
+- Do not rename the CI jobs: their names are the required status checks of the `main` ruleset
+  (`Test (Node.js 20.x/22.x/24.x/26.x, ubuntu-latest)`, `Lint, types, coverage and Express
+  integration`, `Analyze (javascript-typescript)`, `Analyze (actions)`, `Dependency review`).
+- GitHub Actions are pinned by full commit SHA with the version in a comment; keep
+  `permissions: contents: read` unless a job needs more.
+- `main` only changes through pull requests (squash merge). Never force-push and never push to
+  `main` directly.
+
+## Pull requests
+
+- One logical change per pull request; imperative commit messages
+  (`test(fuzz): ...`, `docs(readme): ...`, `chore(release): x.y.z`).
+- Fill in `.github/pull_request_template.md`.
+- Two pull requests that both edit `CHANGELOG.md` under `[Unreleased]` conflict: stack the
+  second one or update it from `main` after the first is merged (merge, not rebase + force-push).
+
+## Releases
+
+An agent prepares the release pull request; the maintainer publishes. See
+[docs/RELEASING.md](docs/RELEASING.md). Never run `npm publish`: only the `Release` workflow
+publishes, with provenance.
+
+## Security
+
+Vulnerabilities are reported privately as described in [SECURITY.md](SECURITY.md), never in a
+public issue or pull request. Do not print secrets or sensitive logs in issues, pull requests or
+commit messages.

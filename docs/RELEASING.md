@@ -32,19 +32,22 @@ this repository, the exact commit and the workflow run.
    - patch (`1.0.1`): bug fixes and security fixes that keep the API;
    - minor (`1.1.0`): new features that keep the API;
    - major (`2.0.0`): breaking changes, including stricter defaults.
-3. Bump the version and create the tag (this creates a commit and a `vX.Y.Z` tag):
+3. Bump the version in a pull request (the `main` ruleset does not accept direct pushes):
 
    ```sh
-   npm version patch   # or minor / major
-   git push --follow-tags
+   git switch -c release-X.Y.Z
+   npm version X.Y.Z --no-git-tag-version   # updates package.json and package-lock.json
+   git commit -am "chore(release): X.Y.Z"
    ```
 
-4. On GitHub, create a **release** from the `vX.Y.Z` tag, with the changelog entry as its notes,
-   and publish it.
+   Also update "Version covered" in `docs/THREAT-MODEL.md`, open the pull request and merge it.
+
+4. On GitHub, create a **release** with a new `vX.Y.Z` tag on the merge commit in `main`, with the
+   changelog entry as its notes, and publish it.
 5. The `Release` workflow then:
    - checks that the tag matches the version in `package.json`;
-   - runs the test suite (and, when `package-lock.json` exists, `npm ci`, `npm audit signatures`
-     and the Express tests);
+   - runs the test suite (and, when `package-lock.json` exists, `npm ci`, `npm audit signatures`,
+     lint, the type tests, the Express tests and the fuzz tests);
    - waits for approval in the `Npm` environment;
    - runs `npm publish --provenance --access public`;
    - checks that the registry recorded the provenance attestation for the new version, and fails
