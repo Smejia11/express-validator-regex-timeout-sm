@@ -96,3 +96,7 @@ jobs:
       - name: Express + express-validator integration tests
         if: steps.lock.outputs.present == 'true'
         run: npm run test:express
+
+      - name: Property-based fuzz tests (fast-check)
+        if: steps.lock.outputs.present == 'true'
+        run: npm run test:fuzz
