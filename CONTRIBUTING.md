@@ -21,7 +21,8 @@ npm run lint
 `npm test` runs the unit and integration tests and needs no dependencies at all.
 `npm run test:express` (Express + express-validator), `npm run test:types` (TypeScript),
 `npm run test:fuzz` (property-based fuzz tests with fast-check) and `npm run lint` need the
-development dependencies.
+development dependencies. `FUZZ_RUNS_FACTOR=10 npm run test:fuzz` searches longer; when a
+property fails, fast-check prints a seed, and `FUZZ_SEED=<seed> npm run test:fuzz` replays it.
 
 The repository's `.npmrc` sets `ignore-scripts=true`, so dependencies never run install scripts.
 

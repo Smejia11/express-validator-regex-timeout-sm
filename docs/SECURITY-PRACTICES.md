@@ -67,13 +67,24 @@ be stored in the repository).
 - **Differential tests**: thousands of seeded random inputs check that the protected evaluation
   gives exactly the same result as the native engine, in sync and async modes.
 - **Property-based fuzz tests** (`test/fuzz/`, [fast-check](https://fast-check.dev/)) run in CI
-  on every pull request: generated regular expressions and inputs must give the same result as
-  the native engine (sync, async and both validators); any non-string value must be rejected
-  with `ERR_VALUE_NOT_STRING`; values over `maxLength` must be rejected before any regex runs;
-  error messages must never contain the input; random options must either build a validator or
-  throw `TypeError`, `RangeError` or `SyntaxError`; and generated `meta.path`/`meta.location`
-  text passed to `onTimeout` must have every control, line-separator and bidirectional character
-  escaped, stay recoverable and be capped in length (Scorecard: Fuzzing).
+  on every pull request and before every release, and weekly with 50 times more cases
+  (`.github/workflows/fuzz.yml`; Scorecard: Fuzzing). Each property names the threat it covers:
+  - same result as the native engine for generated patterns, with half of the inputs generated
+    to match the pattern so both outcomes are exercised (T11);
+  - any non-string value, including values whose coercion would match (`['x']`, boxed strings,
+    objects with `toString`, `Buffer`), rejected with `ERR_VALUE_NOT_STRING`; values over
+    `maxLength` rejected before any regex runs, and values exactly at the limit accepted (T7);
+  - 10 families of catastrophic patterns cut off within `timeoutMs` plus a margin, the event
+    loop kept running in async mode, and timeouts never affecting concurrent evaluations (T1);
+  - errors and hook information never containing the input (T15, T16);
+  - random options building a validator or throwing `TypeError`/`RangeError`/`SyntaxError`,
+    and options inherited from a polluted `Object.prototype` ignored (T10);
+  - `meta.path`/`meta.location` escaped, recoverable, capped and injective, so a literal
+    `\u000a` sent by a client cannot pass for an escaped newline (T17).
+
+  The suite was checked against deliberately broken copies of the library (type coercion,
+  off-by-one on `maxLength`, options read through the prototype, unescaped backslashes):
+  each one made a property fail.
 - **Integration tests** with a real HTTP server (no dependencies), with Express + express-validator,
   and against the published entry points (`require` and `import` by package name).
 - **Type tests** for both entry points with `tsc --strict`.
