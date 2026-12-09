@@ -14,13 +14,15 @@ Requirements: Node.js 20 or newer, npm 10 or newer.
 git clone https://github.com/Smejia11/express-validator-regex-timeout-sm.git
 cd express-validator-regex-timeout-sm
 npm ci            # installs the exact versions from package-lock.json, without install scripts
-npm run test:all  # unit, integration, Express and type tests
+npm run test:all  # unit, integration, Express, type and fuzz tests
 npm run lint
 ```
 
 `npm test` runs the unit and integration tests and needs no dependencies at all.
-`npm run test:express` (Express + express-validator), `npm run test:types` (TypeScript) and
-`npm run lint` need the development dependencies.
+`npm run test:express` (Express + express-validator), `npm run test:types` (TypeScript),
+`npm run test:fuzz` (property-based fuzz tests with fast-check) and `npm run lint` need the
+development dependencies. `FUZZ_RUNS_FACTOR=10 npm run test:fuzz` searches longer; when a
+property fails, fast-check prints a seed, and `FUZZ_SEED=<seed> npm run test:fuzz` replays it.
 
 The repository's `.npmrc` sets `ignore-scripts=true`, so dependencies never run install scripts.
 

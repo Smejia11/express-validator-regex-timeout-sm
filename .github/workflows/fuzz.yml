@@ -1,0 +1,48 @@
+name: Fuzz (extended)
+
+# The pull request CI runs the property-based fuzz tests with their default
+# number of runs (about 10 seconds). This workflow runs the same properties
+# with 50 times more generated cases once a week, to search further than a
+# pull request can afford. A failure prints the fast-check seed; replay it
+# locally with FUZZ_SEED=<seed> FUZZ_RUNS_FACTOR=50 npm run test:fuzz.
+
+on:
+  schedule:
+    - cron: '41 5 * * 3'
+  workflow_dispatch:
+
+# Least privilege: read-only token.
+permissions:
+  contents: read
+
+concurrency:
+  group: fuzz-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fuzz:
+    name: Extended fuzz tests (fast-check)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.x'
+          package-manager-cache: false
+
+      - name: Install development dependencies (no install scripts)
+        run: npm ci
+
+      - name: Verify registry signatures of dependencies
+        run: npm audit signatures
+
+      - name: Property-based fuzz tests, 50x runs
+        env:
+          FUZZ_RUNS_FACTOR: '50'
+        run: npm run test:fuzz

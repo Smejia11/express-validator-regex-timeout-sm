@@ -6,6 +6,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Tests
+
+- Property-based fuzz tests with fast-check (`npm run test:fuzz`, new development dependency),
+  run in CI and before every release, and weekly with 50 times more cases (new workflow
+  `fuzz.yml`): generated patterns compared with the native engine in sync and async modes
+  (half of the inputs generated to match), type-confusion values, `maxLength` limits,
+  catastrophic pattern families (timeout bound, event loop responsiveness, concurrent
+  evaluations), no input in errors or hook info, random and prototype-polluted options, and
+  injective escaping of `meta.path`/`meta.location` in the `onTimeout` hook info.
+
 ## [1.0.5] - 2026-12-08
 
 Documentation-only release, so the npm page shows the updated README with the OpenSSF Best
