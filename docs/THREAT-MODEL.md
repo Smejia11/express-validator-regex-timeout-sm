@@ -171,7 +171,7 @@ libraries; each one has a regression test.
 
 | ID | Action | Priority |
 |---|---|---|
-| — | None at the moment. Secret scanning and push protection were confirmed enabled in the repository settings on 2026-12-08. | — |
+| O1 | OpenSSF Scorecard alert **Maintained** stays open (the only open code-scanning alert on `main` on 2026-12-09; 8 closed). Scorecard gives 0 to any repository created less than 90 days ago, and this one was created on 2026-12-01, so the check can only start scoring from 2027-03-01. Action: keep the alert open (do not dismiss it) and keep regular activity on `main` (pull requests, Dependabot updates); check after the first Scorecard run on or after 2027-03-01 that the alert closed. The weekly fuzz workflow does not count as activity: it makes no commits. | Low |
 
 ## 10. When to review this document
 

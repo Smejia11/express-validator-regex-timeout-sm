@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+
+- Threat model, open items: the Scorecard "Maintained" alert stays open until the repository is
+  90 days old (2027-03-01); it is kept open instead of dismissed.
+
 ### Tests
 
 - Property-based fuzz tests with fast-check (`npm run test:fuzz`, new development dependency),
