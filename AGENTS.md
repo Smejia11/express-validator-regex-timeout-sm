@@ -17,7 +17,7 @@ synchronously with `node:vm`, or asynchronously in a worker thread pool. It is p
 | `test/express`, `test/types`, `test/fuzz` | Tests that need `npm ci` |
 | `docs/` | Threat model, security practices, release process, benchmark |
 
-## Setup and commands
+## Dev environment tips
 
 Node.js 20 or newer. `.npmrc` sets `ignore-scripts=true`; keep it.
 
@@ -29,7 +29,8 @@ npm run lint
 npm run test:fuzz    # FUZZ_RUNS_FACTOR=10 for a longer search; FUZZ_SEED=<seed> replays a failure
 ```
 
-Before proposing a change, run `npm run lint` and `npm run test:all`, and report the results.
+- This is a single package: no workspaces, no build step. Edit `lib/` and run the tests directly.
+- `npm test` works right after cloning; run `npm ci` only for `test:all`, lint and types.
 
 ## Rules
 
@@ -66,6 +67,10 @@ Before proposing a change, run `npm run lint` and `npm run test:all`, and report
 - Fuzz tests (`test/fuzz`) use fast-check. When one fails, it prints a seed: replay it with
   `FUZZ_SEED=<seed> npm run test:fuzz` and add the shrunk counterexample as a regular test.
 - Find the full CI plan in `.github/workflows/`.
+- To focus on one test, run its file with a name pattern:
+  `node --test --test-reporter=spec --test-name-pattern="<test name>" test/unit/<file>.test.js`.
+- Fix any test, lint or type error until the whole suite is green.
+- Add or update tests for the code you change, even if nobody asked.
 
 ## CI and repository settings
 
@@ -77,10 +82,13 @@ Before proposing a change, run `npm run lint` and `npm run test:all`, and report
 - `main` only changes through pull requests (squash merge). Never force-push and never push to
   `main` directly.
 
-## Pull requests
+## PR instructions
 
-- One logical change per pull request; imperative commit messages
-  (`test(fuzz): ...`, `docs(readme): ...`, `chore(release): x.y.z`).
+- Title format: `<type>(<scope>): <summary>`, imperative, as in `test(fuzz): ...`,
+  `docs(readme): ...`, `chore(release): x.y.z`. Pull requests are squash-merged, so the title
+  becomes the commit on `main`.
+- Always run `npm run lint` and `npm run test:all` before committing, and report the results.
+- One logical change per pull request.
 - Fill in `.github/pull_request_template.md`.
 - Two pull requests that both edit `CHANGELOG.md` under `[Unreleased]` conflict: stack the
   second one or update it from `main` after the first is merged (merge, not rebase + force-push).
