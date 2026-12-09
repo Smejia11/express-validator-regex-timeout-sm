@@ -198,4 +198,18 @@ confianza y qué queda dentro y fuera del alcance) está en [docs/THREAT-MODEL.m
 Para reportar una vulnerabilidad, sigue [SECURITY.md](SECURITY.md) (de forma privada, nunca en un
 issue público).
 
+## Usado en
+
+Proyectos del mismo autor que usan el paquete, cada uno con el problema que cerró y pruebas que
+fallaban antes del cambio:
+
+| Proyecto | Qué valida | Cómo |
+| --- | --- | --- |
+| [ApiGateway](https://github.com/Smejia11/ApiGateway) ([#8](https://github.com/Smejia11/ApiGateway/pull/8)) | El header `X-Request-Id`, que se devuelve en la respuesta, se reenvía a los servicios y se escribe en los logs (CWE-117) | `regexTimeout()` llamado directamente, sin express-validator; un id rechazado se reemplaza por un UUID nuevo |
+| [QueueApi](https://github.com/Smejia11/QueueApi) ([#5](https://github.com/Smejia11/QueueApi/pull/5)) | Nombres de cola, tarea e id en el cuerpo y en la ruta; el nombre de cola se reflejaba, sin límite, en un 404 y en los logs | `regexTimeout()` dentro de una regla `custom` de Joi, así el proyecto conserva Joi; los mensajes de error nunca repiten el valor |
+
+Los dos patrones son allowlists lineales, así que ahí el límite de tiempo es defensa en profundidad:
+lo que aporta el paquete es la política completa de fallo cerrado (tipo, longitud antes de la regex,
+coincidencia completa, mensajes sin el valor) en una sola llamada.
+
 Licencia [MIT](LICENSE) © Santiago Mejía Oquendo

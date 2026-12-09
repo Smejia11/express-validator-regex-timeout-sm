@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+
+- READMEs: new "Used in" / "Usado en" section with the two projects that use the package
+  (ApiGateway #8, QueueApi #5).
+
 ## [1.0.6] - 2026-12-09
 
 Tests and documentation release. No changes to the library code (`lib/`); the published code is

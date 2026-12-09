@@ -36,6 +36,7 @@ Zero runtime dependencies · CommonJS and ESM · TypeScript types included · No
 - [API reference](#api-reference)
 - [Security model and limitations](#security-model-and-limitations)
 - [Security practices of this project](#security-practices-of-this-project)
+- [Used in](#used-in)
 - [Compatibility](#compatibility)
 - [Contributing, security policy and license](#contributing-security-policy-and-license)
 
@@ -609,6 +610,20 @@ in the code and in CI, actions pinned by commit SHA, CodeQL, OpenSSF Scorecard, 
 npm provenance (from 1.0.1), a security policy and a documented release process. See
 [docs/SECURITY-PRACTICES.md](docs/SECURITY-PRACTICES.md) for the full mapping. The threat model (assets, trust boundaries, threats in and out of scope) is in
 [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md).
+
+## Used in
+
+Projects by the same author that use the package, each with the problem it closed and tests that
+failed before the change:
+
+| Project | What it validates | How |
+| --- | --- | --- |
+| [ApiGateway](https://github.com/Smejia11/ApiGateway) ([#8](https://github.com/Smejia11/ApiGateway/pull/8)) | The `X-Request-Id` header, which is echoed in the response, forwarded to the services and written to the logs (CWE-117) | `regexTimeout()` called directly, without express-validator; a rejected id is replaced by a new UUID |
+| [QueueApi](https://github.com/Smejia11/QueueApi) ([#5](https://github.com/Smejia11/QueueApi/pull/5)) | Queue, task and job names in the body and the route; the queue name was reflected, unbounded, in a 404 and the logs | `regexTimeout()` inside a Joi `custom` rule, so the project keeps Joi; error messages never repeat the value |
+
+Both patterns are linear allowlists, so there the time limit is defence in depth: what the package
+adds is the whole fail-closed policy (type, length before the regex, full match, messages without the
+value) in one call.
 
 ## Compatibility
 
