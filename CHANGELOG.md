@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.6] - 2026-12-09
+
+Tests and documentation release. No changes to the library code (`lib/`); the published code is
+the same as in 1.0.5. The release workflow now also runs the fuzz tests before publishing.
+
 ### Documentation
 
 - Threat model, open items: the Scorecard "Maintained" alert stays open until the repository is
