@@ -526,6 +526,71 @@ describe('fuzz: option validation', () => {
     );
   });
 
+  it('takes a snapshot of the options: each getter is read once and later values change nothing (T10)', () => {
+    const optionsArb = fc.record({
+      timeoutMs: fc.integer({ min: 20, max: 1000 }),
+      maxLength: fc.integer({ min: 0, max: 30 }),
+      fullMatch: fc.boolean(),
+      flags: fc.constantFrom('', 'i', 's'),
+      noMatch: fc.constantFrom('Invalid format', 'Formato no valido'),
+    });
+    // What an attacker who controls the options object after creation would
+    // switch to (CWE-367): no time limit to speak of, no length limit, search
+    // instead of full match, stateful flags, another message.
+    const later = (snapshot) => ({
+      timeoutMs: 1,
+      maxLength: Number.MAX_SAFE_INTEGER,
+      fullMatch: !snapshot.fullMatch,
+      flags: 'gy',
+      noMatch: 'changed after creation',
+    });
+    const inputsArb = fc.array(fc.string({ unit: fc.constantFrom('a', 'A', 'b', ' ', '\n'), maxLength: 40 }), {
+      minLength: 1,
+      maxLength: 5,
+    });
+    const outcome = (validator, value) => {
+      try {
+        return String(validator(value, {}));
+      } catch (err) {
+        return `${err.code}: ${err.message}`;
+      }
+    };
+
+    fc.assert(
+      fc.property(optionsArb, inputsArb, (snapshot, inputs) => {
+        const reads = {};
+        const swap = later(snapshot);
+        const getter = (target, key) =>
+          Object.defineProperty(target, key, {
+            enumerable: true,
+            get() {
+              reads[key] = (reads[key] ?? 0) + 1;
+              return reads[key] === 1 ? snapshot[key] : swap[key];
+            },
+          });
+        const live = {};
+        for (const key of ['timeoutMs', 'maxLength', 'fullMatch', 'flags']) getter(live, key);
+        live.messages = getter({}, 'noMatch');
+
+        const validator = regexTimeout('[a-z]+', live);
+        const reference = regexTimeout('[a-z]+', {
+          timeoutMs: snapshot.timeoutMs,
+          maxLength: snapshot.maxLength,
+          fullMatch: snapshot.fullMatch,
+          flags: snapshot.flags,
+          messages: { noMatch: snapshot.noMatch },
+        });
+        for (const value of inputs) {
+          assert.equal(outcome(validator, value), outcome(reference, value));
+        }
+        for (const key of ['timeoutMs', 'maxLength', 'fullMatch', 'flags', 'noMatch']) {
+          assert.equal(reads[key], 1, `${key} was read ${reads[key]} times`);
+        }
+      }),
+      { numRuns: runs(200) },
+    );
+  });
+
   it('ignores options inherited from a polluted Object.prototype', () => {
     const pollutionArb = fc.dictionary(
       fc.constantFrom(...OPTION_KEYS, 'notString', 'tooLong', 'noMatch', 'timeout'),
@@ -564,7 +629,46 @@ describe('fuzz: option validation', () => {
 // T17: request metadata passed to the hooks is safe to log (CWE-117)
 // ---------------------------------------------------------------------------
 
-describe('fuzz: request metadata passed to onTimeout is safe to log (T17)', () => {
+/** Checks what a hook received in info.path / info.location (T17). */
+function assertSafeMeta(info, path, location, input) {
+  assertNoLeak(JSON.stringify(info), input);
+  for (const [original, logged] of [
+    [path, info.path],
+    [location, info.location],
+  ]) {
+    assert.equal(typeof logged, 'string');
+    // One log line, no visual reordering (Trojan Source, CVE-2021-42574).
+    assert.ok(!UNSAFE.test(logged), 'an unsafe character was not escaped');
+
+    const suffix = TRUNCATED_SUFFIX.exec(logged);
+    const body = suffix === null ? logged : logged.slice(0, suffix.index);
+    const recovered = unescapeMeta(body);
+
+    if (suffix === null) {
+      assert.ok(original.length <= MAX_META_LENGTH);
+      assert.equal(recovered, original);
+    } else {
+      assert.ok(original.length > MAX_META_LENGTH);
+      assert.equal(Number(suffix[1]), original.length);
+      assert.ok(original.startsWith(recovered));
+      assert.ok(recovered.length >= MAX_META_LENGTH - 1 && recovered.length <= MAX_META_LENGTH);
+      // Truncation never leaves half of a surrogate pair at the end.
+      const last = recovered.charCodeAt(recovered.length - 1);
+      assert.ok(!(last >= 0xd800 && last <= 0xdbff) || original.charCodeAt(recovered.length) < 0xdc00 || original.charCodeAt(recovered.length) > 0xdfff);
+    }
+    if (!UNSAFE_OR_BACKSLASH.test(original) && original.length <= MAX_META_LENGTH) {
+      assert.equal(logged, original);
+    }
+  }
+
+  // Injective: a client cannot make two different values log the same
+  // way, e.g. by sending the literal text "\u000a" instead of a newline.
+  if (path !== location && path.length <= MAX_META_LENGTH && location.length <= MAX_META_LENGTH) {
+    assert.notEqual(info.path, info.location);
+  }
+}
+
+describe('fuzz: request metadata passed to the hooks is safe to log (T17)', () => {
   it('escapes control and bidi characters, cannot be forged, stays recoverable and is capped', () => {
     let info;
     const validator = regexTimeout(EVIL_PATTERN, {
@@ -582,40 +686,33 @@ describe('fuzz: request metadata passed to onTimeout is safe to log (T17)', () =
         assert.ok(info !== undefined, 'onTimeout was not called');
         assertNoLeak(JSON.stringify(info), input);
 
-        for (const [original, logged] of [
-          [path, info.path],
-          [location, info.location],
-        ]) {
-          assert.equal(typeof logged, 'string');
-          // One log line, no visual reordering (Trojan Source, CVE-2021-42574).
-          assert.ok(!UNSAFE.test(logged), 'an unsafe character was not escaped');
+        assertSafeMeta(info, path, location, input);
+      }),
+      { numRuns: runs(80) },
+    );
+  });
 
-          const suffix = TRUNCATED_SUFFIX.exec(logged);
-          const body = suffix === null ? logged : logged.slice(0, suffix.index);
-          const recovered = unescapeMeta(body);
+  it('does the same for onUnavailable (closed pool)', async () => {
+    const pool = createRegexWorkerPool({ size: 1 });
+    await pool.close();
+    let info;
+    const validator = regexTimeoutAsync('[a-z]+', {
+      pool,
+      onUnavailable: (eventInfo) => {
+        info = eventInfo;
+      },
+    });
+    const input = 'secretvalue';
 
-          if (suffix === null) {
-            assert.ok(original.length <= MAX_META_LENGTH);
-            assert.equal(recovered, original);
-          } else {
-            assert.ok(original.length > MAX_META_LENGTH);
-            assert.equal(Number(suffix[1]), original.length);
-            assert.ok(original.startsWith(recovered));
-            assert.ok(recovered.length >= MAX_META_LENGTH - 1 && recovered.length <= MAX_META_LENGTH);
-            // Truncation never leaves half of a surrogate pair at the end.
-            const last = recovered.charCodeAt(recovered.length - 1);
-            assert.ok(!(last >= 0xd800 && last <= 0xdbff) || original.charCodeAt(recovered.length) < 0xdc00 || original.charCodeAt(recovered.length) > 0xdfff);
-          }
-          if (!UNSAFE_OR_BACKSLASH.test(original) && original.length <= MAX_META_LENGTH) {
-            assert.equal(logged, original);
-          }
-        }
-
-        // Injective: a client cannot make two different values log the same
-        // way, e.g. by sending the literal text "\u000a" instead of a newline.
-        if (path !== location && path.length <= MAX_META_LENGTH && location.length <= MAX_META_LENGTH) {
-          assert.notEqual(info.path, info.location);
-        }
+    await fc.assert(
+      fc.asyncProperty(metaPairArb, async ([path, location]) => {
+        info = undefined;
+        await assert.rejects(validator(input, { path, location }), (err) =>
+          assertValidationError(err, codes.VALUE_UNAVAILABLE),
+        );
+        assert.ok(info !== undefined, 'onUnavailable was not called');
+        assert.equal(info.code, codes.VALUE_UNAVAILABLE);
+        assertSafeMeta(info, path, location, input);
       }),
       { numRuns: runs(80) },
     );
