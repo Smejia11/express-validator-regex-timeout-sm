@@ -41,17 +41,31 @@ Before proposing a change, run `npm run lint` and `npm run test:all`, and report
    fail-closed behaviour. Do not weaken them without an issue first.
 4. **Never leak input.** Error messages, `RegexTimeoutError` and hook information carry the input
    length, never the input. Request metadata given to hooks is escaped (see T17).
-5. **Every bug fix comes with a test that fails without the fix.** Keep tests deterministic: no
-   real network, generous timing margins.
-6. **Code style is enforced by ESLint** (`eslint.config.js`): every `.js` file starts with
-   `'use strict';`; no `eval`, `new Function` or similar.
-7. **A new export** goes in `lib/index.js`, `lib/index.d.ts`, `esm/index.mjs` and
+5. **A new export** goes in `lib/index.js`, `lib/index.d.ts`, `esm/index.mjs` and
    `esm/index.d.mts`, with a test in `test/integration/exports.test.*` and `test/types`.
-8. **Keep the docs in sync** in the same pull request: README.md and README.es.md, `CHANGELOG.md`
+6. **Keep the docs in sync** in the same pull request: README.md and README.es.md, `CHANGELOG.md`
    under `[Unreleased]`, and, for anything security-related, `docs/THREAT-MODEL.md` and
    `docs/SECURITY-PRACTICES.md`.
-9. **Data only from the repository or the maintainer.** Do not invent metrics, versions or dates;
+7. **Data only from the repository or the maintainer.** Do not invent metrics, versions or dates;
    mark anything unverified as `[VERIFICAR]`.
+
+## Code style
+
+- ESLint (`eslint.config.js`) is the reference; `npm run lint` must pass.
+- Every `.js` file starts with `'use strict';`. CommonJS in `lib/`; `esm/` only re-exports.
+- No `eval`, `new Function` or similar ways of running strings as code.
+- Public types live in `lib/index.d.ts` and `esm/index.d.mts`; keep them in step with the code.
+
+## Testing instructions
+
+- Tests use the built-in `node:test` runner; `test/types` is checked with `tsc`. Put each test
+  where its dependencies allow (see rule 2): `test/unit` and `test/integration` need nothing
+  installed.
+- Every bug fix comes with a test that fails without the fix.
+- Keep tests deterministic: no real network, generous timing margins.
+- Fuzz tests (`test/fuzz`) use fast-check. When one fails, it prints a seed: replay it with
+  `FUZZ_SEED=<seed> npm run test:fuzz` and add the shrunk counterexample as a regular test.
+- Find the full CI plan in `.github/workflows/`.
 
 ## CI and repository settings
 

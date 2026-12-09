@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Documentation
 
 - `AGENTS.md`: instructions for AI coding agents (setup, commands, rules, CI, releases), following
-  the [AGENTS.md](https://agents.md/) format.
+  the [AGENTS.md](https://agents.md/) format, and `CLAUDE.md`, which points to it.
 - `docs/RELEASING.md`: the version bump goes through a pull request, since the `main` ruleset
   does not accept direct pushes.
 - READMEs: new "Used in" / "Usado en" section with the two projects that use the package
