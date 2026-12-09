@@ -78,9 +78,10 @@ be stored in the repository).
     loop kept running in async mode, and timeouts never affecting concurrent evaluations (T1);
   - errors and hook information never containing the input (T15, T16);
   - random options building a validator or throwing `TypeError`/`RangeError`/`SyntaxError`,
-    and options inherited from a polluted `Object.prototype` ignored (T10);
-  - `meta.path`/`meta.location` escaped, recoverable, capped and injective, so a literal
-    `\u000a` sent by a client cannot pass for an escaped newline (T17).
+    options read once through getters with later changes ignored, and options inherited from a
+    polluted `Object.prototype` ignored (T10);
+  - `meta.path`/`meta.location` escaped, recoverable, capped and injective in both `onTimeout`
+    and `onUnavailable`, so a literal `\u000a` sent by a client cannot pass for an escaped newline (T17).
 
   The suite was checked against deliberately broken copies of the library (type coercion,
   off-by-one on `maxLength`, options read through the prototype, unescaped backslashes):

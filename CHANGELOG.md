@@ -10,6 +10,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - READMEs: new "Used in" / "Usado en" section with the two projects that use the package
   (ApiGateway #8, QueueApi #5).
+- Threat model T10: corrected; a test for option getters already existed in
+  `test/unit/options.test.js`.
+
+### Tests
+
+- Fuzz tests: option getters (every option and `messages.noMatch`) are read exactly once and
+  values returned later change nothing (T10); `meta.path`/`meta.location` passed to
+  `onUnavailable` get the same escaping checks as `onTimeout` (T17).
 
 ## [1.0.6] - 2026-12-09
 
