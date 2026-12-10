@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+
+- `SECURITY.md`: a report must include a sample input that reproduces the vulnerability, and the
+  file names and line numbers involved; a proposed fix is welcome. Reports found or written with
+  AI tools must be reviewed and confirmed by a person before they are sent. Reporters are asked
+  to check published advisories and coordinate to avoid duplicates. Following the Linux
+  Foundation course the project applies.
+
 ## [1.0.9] - 2026-12-10
 
 Documentation and tests release. No changes to the library code (`lib/`); the published code is
