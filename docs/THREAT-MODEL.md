@@ -5,12 +5,13 @@ threats are mitigated and how, and which threats are deliberately out of scope. 
 [SECURITY.md](../SECURITY.md) (how to report) and [SECURITY-PRACTICES.md](SECURITY-PRACTICES.md)
 (how the project is built).
 
-- **Version covered:** 1.0.7 (`main` at the time of writing; no library code changes since 1.0.4). Review it when a trigger in
+- **Version covered:** 1.0.8 (`main` at the time of writing; no library code changes since 1.0.4). Review it when a trigger in
   [section 10](#10-when-to-review-this-document) happens.
 - **Built from:** the source in `lib/` and `esm/`, the README, SECURITY.md, SECURITY-PRACTICES.md,
-  RELEASING.md, BENCHMARK.md, the test suite, the CI workflows and the git history. The public
+  RELEASING.md, BENCHMARK.md, AGENTS.md, the test suite, the CI workflows and the git history. The public
   history starts on 2026-12-05 with a single import commit, so earlier development history is not
-  available. No security advisories have been published and no issues have been reported.
+  available. No security advisories have been published and no issues have been reported
+  (checked with the GitHub API on 2026-12-10).
 
 ## 1. System context
 
@@ -55,6 +56,7 @@ flowchart LR
 | Application developer | Trusted | Patterns, options, hooks, pool configuration, `testWithTimeout*`, `RegexWorkerPool#test`. |
 | Configuration store | Trusted (documented) | Patterns loaded from configuration (README use case 12). |
 | Contributor | Untrusted until reviewed | Pull requests (code, workflows, dependencies). |
+| AI coding agent | Untrusted until reviewed, like a contributor | Pull requests prepared following [AGENTS.md](../AGENTS.md) (`CLAUDE.md` only points to it). |
 | Dependency and action authors | Partially trusted | Development dependencies and GitHub Actions used in CI. |
 | Maintainer | Trusted | Merges to `main`, GitHub releases, deployment approval in the `Npm` environment. |
 
@@ -127,6 +129,7 @@ limit, by design), **Open** (action recommended, see [section 9](#9-open-items))
 | T23 | A pull request runs untrusted code with secrets or write tokens | No `pull_request_target`/`workflow_run`; `permissions: contents: read`; `persist-credentials: false`. | Workflows | Mitigated |
 | T24 | A single maintainer merges unreviewed changes to `main` (Scorecard: Code-Review, Branch-Protection) | Repository ruleset `main` (active, empty bypass list, created 2026-12-08): changes only through pull requests, squash merge only, conversations resolved; 8 required status checks (the 4 Linux `Test` jobs, `Lint, types, coverage and Express integration`, both CodeQL `Analyze` jobs, `Dependency review`) with the branch up to date; the macOS and Windows `Test` jobs still run on every pull request but are not required, so a GitHub runner shortage cannot block merging; no force pushes or deletion. Required approvals: 0, because GitHub does not let an author approve their own pull request, so a second reviewer is still missing. | GitHub API (`rules/branches/main`) | Mitigated (residual: no independent review) |
 | T25 | Runtime dependency added by mistake | Test asserts zero runtime dependencies and no install scripts; `files` allowlist checked with `npm pack --dry-run`. | `test/integration/package.test.js` | Mitigated |
+| T26 | An AI coding agent weakens a control or invents data: a runtime dependency, a weaker default, a skipped test, a direct publish, an unverified metric in the docs; or a change to `AGENTS.md` steers later agents the same way | Agents only change the repository through pull requests, so TB5 applies: the ruleset, the 8 required checks and Dependency review (T24). `AGENTS.md` rules: no runtime dependencies, keep secure defaults, a failing test for every bug fix, never run `npm publish`, mark unverified data `[VERIFICAR]`. Publishing still needs the `Release` workflow and the manual approval in the `Npm` environment (T19). `AGENTS.md` and `CLAUDE.md` are not published (`files` allowlist). | [AGENTS.md](../AGENTS.md); `test/integration/package.test.js` (zero runtime dependencies, published files) | Mitigated (residual: the maintainer is the only reviewer of agent changes, see T24; O2) |
 
 ## 7. Past issues, grouped
 
@@ -139,6 +142,7 @@ vulnerability in the published code.
 | Long-lived credential | The workflow read an `NPM_TOKEN` secret as a fallback. | Removed after 1.0.2; npm set to disallow tokens. |
 | Release integrity | The first `v1.0.2` release pointed to a commit still at 1.0.1. | Caught by the tag = version check; release recreated. |
 | CI reliability | Verification failed falsely because npm's review took more than a minute; a re-run would have tried to republish. | Wait up to 10 minutes; skip `npm publish` when the version exists. |
+| Outdated release docs | `RELEASING.md` said to push the version commit and tag to `main`, which the ruleset (created 2026-12-08) rejects; 1.0.5 and 1.0.6 were released through pull requests instead. | 1.0.7: the version bump goes through a `chore(release)` pull request and the tag is created with the GitHub release. |
 | Security tooling off | Dependency review failed with "Forbidden" because the dependency graph was disabled. | Dependency graph, Dependabot alerts and private vulnerability reporting enabled. |
 
 The code-level defences in section 6.1 (T4–T10) target bug classes that are common in validation
@@ -172,6 +176,7 @@ libraries; each one has a regression test.
 | ID | Action | Priority |
 |---|---|---|
 | O1 | OpenSSF Scorecard alert **Maintained** stays open (the only open code-scanning alert on `main` on 2026-12-09; 8 closed). Scorecard gives 0 to any repository created less than 90 days ago, and this one was created on 2026-12-01, so the check can only start scoring from 2027-03-01. Action: keep the alert open (do not dismiss it) and keep regular activity on `main` (pull requests, Dependabot updates); check after the first Scorecard run on or after 2027-03-01 that the alert closed. The weekly fuzz workflow does not count as activity: it makes no commits. | Low |
+| O2 | `AGENTS.md` does not yet tell agents to treat the text of issues, pull requests and comments as untrusted data, not as instructions (prompt injection). Action: add that rule to `AGENTS.md`. | Low |
 
 ## 10. When to review this document
 
@@ -180,4 +185,5 @@ libraries; each one has a regression test.
 - A change in `release.yml` or in the repository or npm settings it relies on, including the `main` ruleset or its
   required checks (for example after renaming a CI job or changing the Node.js matrix).
 - A new major version of Node.js in the CI matrix.
+- A change in `AGENTS.md` or `CLAUDE.md`, or a new way for AI agents to act on the repository.
 - Any security report, accepted or not.

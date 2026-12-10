@@ -6,6 +6,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.8] - 2026-12-10
+
+Documentation release. No changes to the library code (`lib/`); the published code is the same as
+in 1.0.5.
+
+### Documentation
+
+- Threat model:
+  - version covered: 1.0.8;
+  - new actor: AI coding agent, untrusted until reviewed, like a contributor;
+  - new threat T26: an AI agent weakens a control, invents data or changes `AGENTS.md` to steer
+    later agents. Mitigated by the pull request controls and the `AGENTS.md` rules, with the
+    single maintainer as the residual risk;
+  - new open item O2: `AGENTS.md` should tell agents to treat issue and pull request text as
+    untrusted data (prompt injection);
+  - past issues: the outdated release steps in `RELEASING.md`, fixed in 1.0.7;
+  - review triggers: a change in `AGENTS.md` or `CLAUDE.md`.
+- Security practices, maintainer checklist: sign-off required on web-based commits (DCO), enabled
+  2026-12-10.
+
 ## [1.0.7] - 2026-12-10
 
 Documentation release. No changes to the library code (`lib/`); the published code is the same as
