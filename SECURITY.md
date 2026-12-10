@@ -19,12 +19,33 @@ requests.**
 Report them privately through GitHub's private vulnerability reporting:
 <https://github.com/Smejia11/express-validator-regex-timeout-sm/security/advisories/new>
 
-Please include:
+A report must include:
 
 - the affected version(s) and the Node.js version;
 - a description of the issue and its impact;
-- a minimal proof of concept (pattern, options and input), if possible;
-- any suggested fix or mitigation.
+- **evidence**: a sample input that demonstrates the vulnerability, with the pattern and options
+  it needs, so the problem can be reproduced. Reports without a reproducible example may be
+  closed without further evaluation;
+- the **file names and line numbers** of the code involved (for example `lib/validators.js:136`),
+  since the source code is public;
+- if possible, a proposed fix. It may not be used as is, but it helps to understand what you
+  believe the problem is.
+
+### Reports found or written with AI tools
+
+AI tools are welcome for finding issues, but **a person must review and confirm the report before
+it is sent**: check that the sample input really reproduces the problem and that the file names
+and line numbers exist. Unreviewed AI-generated reports may be closed without evaluation.
+
+### Avoid duplicates
+
+Before reporting, check the
+[published security advisories](https://github.com/Smejia11/express-validator-regex-timeout-sm/security/advisories).
+If you know that other people are reporting the same issue, please coordinate with them and send
+one report.
+
+These requirements follow the guidance for maintainers in the Linux Foundation secure software
+development course that this project applies (see [SECURITY-PRACTICES.md](docs/SECURITY-PRACTICES.md)).
 
 ## What to expect
 
