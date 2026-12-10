@@ -1,0 +1,29 @@
+{
+  "$comment": "Packages the maintainer has checked on npmjs.com: the name exists, it is the expected package (not a look-alike or a name invented by an AI tool), and its maintainers and repository are the expected ones. Every package in devDependencies or peerDependencies of package.json must be listed here; scripts/check-dependencies.js enforces it. Add a package only in the same pull request that adds it, with its repository and the reason.",
+  "packages": {
+    "eslint": {
+      "repository": "https://github.com/eslint/eslint",
+      "reason": "Linter (npm run lint)."
+    },
+    "express": {
+      "repository": "https://github.com/expressjs/express",
+      "reason": "Express integration tests (test/express)."
+    },
+    "express-validator": {
+      "repository": "https://github.com/express-validator/express-validator",
+      "reason": "The library this package plugs into: optional peer dependency and test/express."
+    },
+    "fast-check": {
+      "repository": "https://github.com/dubzzz/fast-check",
+      "reason": "Property-based fuzz tests (test/fuzz)."
+    },
+    "joi": {
+      "repository": "https://github.com/hapijs/joi",
+      "reason": "Joi recipe tests (test/joi)."
+    },
+    "typescript": {
+      "repository": "https://github.com/microsoft/TypeScript",
+      "reason": "Type tests (test/types)."
+    }
+  }
+}

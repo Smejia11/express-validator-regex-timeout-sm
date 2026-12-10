@@ -61,6 +61,7 @@ jobs:
       - name: Full checks with development dependencies
         if: hashFiles('package-lock.json') != ''
         run: |
+          npm run check:deps
           npm ci
           npm audit signatures
           npm run lint

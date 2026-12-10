@@ -60,7 +60,8 @@
     "test:coverage": "node --test --experimental-test-coverage --test-reporter=spec test/unit/*.test.js test/integration/*.test.js test/integration/*.test.mjs",
     "test:fuzz": "node --test --test-reporter=spec test/fuzz/*.test.js",
     "test:all": "npm test && npm run test:express && npm run test:joi && npm run test:types && npm run test:fuzz",
-    "lint": "eslint .",
+    "lint": "npm run check:deps && eslint .",
+    "check:deps": "node scripts/check-dependencies.js",
     "bench": "node bench/run.js"
   },
   "peerDependencies": {
