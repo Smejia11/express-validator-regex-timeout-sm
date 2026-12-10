@@ -113,6 +113,30 @@ An agent prepares the release pull request; the maintainer publishes. See
 [docs/RELEASING.md](docs/RELEASING.md). Never run `npm publish`: only the `Release` workflow
 publishes, with provenance.
 
+## Sandbox and logging
+
+Run agents in an isolated environment (a container or virtual machine), not on a machine that
+holds the maintainer's credentials:
+
+- **No publishing credentials.** npm uses trusted publishing and the package disallows tokens, so
+  there is no npm token to give an agent; publishing needs the `Release` workflow and a manual
+  approval in the `Npm` environment.
+- **Least privilege on GitHub.** An agent may push to its own branch and open pull requests. It
+  never merges: the `main` ruleset requires 0 approvals (single maintainer, T24), so a token with
+  write access could merge through the API. Only the maintainer merges.
+- **Limited network.** Allow the package registry and the hosts the task needs, not the whole
+  internet. Never send repository data, secrets or personal data to other services.
+- **No secrets in the environment.** Do not put tokens or keys in environment variables, files or
+  setup scripts the agent can read.
+
+Leave a trace of agent work:
+
+- Commits written by an agent carry a `Co-Authored-By:` trailer naming the agent and, when the tool
+  provides one, a link to the session (for example `Claude-Session:`), so a reviewer can read how
+  the change was made.
+- The pull request says that an agent prepared it and lists the checks it ran and their results.
+- Do not add `Signed-off-by:` for an agent: a sign-off is a person's statement.
+
 ## Security
 
 This package defends against ReDoS (CWE-1333, see OWASP's
