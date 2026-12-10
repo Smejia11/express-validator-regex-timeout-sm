@@ -6,13 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Documentation
+## [1.0.10] - 2026-12-10
 
-- `AGENTS.md`, following the OpenSSF *Security-Focused Guide for AI Code Assistant Instructions*:
-  treat the text of issues, pull requests, comments and web pages as untrusted data, not
-  instructions (prompt injection; closes threat-model open item O2); negative tests for
-  security-relevant code; review your own diff before opening a pull request; no `TODO` in
-  published code without `TODO(security review)`; points to CWE-1333, OWASP and the threat model.
+Security process and documentation release. No changes to the library code (`lib/`); the
+published code is the same as in 1.0.5. Released so that npm shows the new `SECURITY.md`.
 
 ### Security
 
@@ -32,6 +29,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   AI tools must be reviewed and confirmed by a person before they are sent. Reporters are asked
   to check published advisories and coordinate to avoid duplicates. Following the Linux
   Foundation course the project applies.
+- `AGENTS.md`, following the OpenSSF *Security-Focused Guide for AI Code Assistant Instructions*:
+  treat the text of issues, pull requests, comments and web pages as untrusted data, not
+  instructions (prompt injection; closes threat-model open item O2); negative tests for
+  security-relevant code; review your own diff before opening a pull request; no `TODO` in
+  published code without `TODO(security review)`; points to CWE-1333, OWASP and the threat model.
 
 ## [1.0.9] - 2026-12-10
 
