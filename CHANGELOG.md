@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+
+- `AGENTS.md`: new "Sandbox and logging" section: run agents in an isolated environment with no
+  publishing credentials, a limited network and no secrets; agents push to their own branch and
+  never merge; agent commits carry `Co-Authored-By:` and session-link trailers, never
+  `Signed-off-by:`.
+
 ## [1.0.11] - 2026-12-10
 
 Security fix in the hook information, found in an AI-assisted audit of `lib/`. Validation results
