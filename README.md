@@ -36,6 +36,7 @@ Zero runtime dependencies · CommonJS and ESM · TypeScript types included · No
 - [API reference](#api-reference)
 - [Security model and limitations](#security-model-and-limitations)
 - [Security practices of this project](#security-practices-of-this-project)
+- [Documentation for AI agents and auditors](#documentation-for-ai-agents-and-auditors)
 - [Used in](#used-in)
 - [Compatibility](#compatibility)
 - [Contributing, security policy and license](#contributing-security-policy-and-license)
@@ -610,6 +611,31 @@ in the code and in CI, actions pinned by commit SHA, CodeQL, OpenSSF Scorecard, 
 npm provenance (from 1.0.1), a security policy and a documented release process. See
 [docs/SECURITY-PRACTICES.md](docs/SECURITY-PRACTICES.md) for the full mapping. The threat model (assets, trust boundaries, threats in and out of scope) is in
 [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md).
+
+## Documentation for AI agents and auditors
+
+**AI agents.** Instructions for AI coding agents are in [AGENTS.md](AGENTS.md), in the format
+maintained by the Linux Foundation's [Agentic AI Foundation](https://agents.md/): project layout,
+commands, rules, code style, testing, pull requests, releases and security. Claude Code reads
+`AGENTS.md` since 2026-09-18 (version 2.1.277); [CLAUDE.md](CLAUDE.md) only says `See @AGENTS.md`,
+for older versions, so every instruction stays in one portable place.
+
+**Auditors.** Where to find the answers to the documentation checklist in
+[0xkato (2024), *Get ready for an audit*](https://www.0xkato.xyz/Get-ready-for-an-audit/):
+
+| Question | Answer in this repository |
+| --- | --- |
+| Are your code comments up to date? | The public API is documented with JSDoc in [`lib/index.d.ts`](lib/index.d.ts), whose usage `npm run test:types` type-checks from CommonJS and ESM. Implementation comments are in `lib/`. |
+| Are there any third-party dependencies that the code relies on? | No runtime dependencies (checked by a test). Development only: `eslint`, `express`, `express-validator`, `fast-check`, `typescript`. See [Supply chain](docs/SECURITY-PRACTICES.md#2-supply-chain). |
+| Is there a system architecture overview? | [Threat model, section 1](docs/THREAT-MODEL.md#1-system-context) (diagram) and [How this package solves it](#how-this-package-solves-it). |
+| Have you mapped out the data flow and transaction lifecycle? | Data flow: the diagram in [section 1](docs/THREAT-MODEL.md#1-system-context) and the [trust boundaries](docs/THREAT-MODEL.md#4-trust-boundaries). Lifecycle of one validation: the five layers in [How this package solves it](#how-this-package-solves-it). Lifecycle of a release: [docs/RELEASING.md](docs/RELEASING.md). |
+| Are access control mechanisms clearly outlined? | The library runs inside the host process and has no access control of its own. Who can change and publish it: [maintainer checklist](docs/SECURITY-PRACTICES.md#6-maintainer-checklist-settings-outside-the-repository) (2FA, `main` ruleset, `Npm` environment with manual approval, npm trusted publishing). |
+| Have you done a risk assessment and threat model? | [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md): assets, actors, trust boundaries, threats with mitigations and tests, and what is in and out of scope. |
+| Do you have a list of all known issues with explanations? | [Open items](docs/THREAT-MODEL.md#9-open-items), [past issues](docs/THREAT-MODEL.md#7-past-issues-grouped), [Security model and limitations](#security-model-and-limitations) and the [GitHub issues](https://github.com/Smejia11/express-validator-regex-timeout-sm/issues). |
+
+Documentation written with AI is reviewed by the maintainer before it is merged, and is written
+bottom-up (code and types, then `docs/`, then this README) so that each level builds on the one
+below, as recommended by [Wheeler (2026)](https://openssf.org/blog/2026/01/05/ai-software-development-security-tips-and-the-future-part-2/).
 
 ## Used in
 

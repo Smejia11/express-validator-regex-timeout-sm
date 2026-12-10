@@ -6,8 +6,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.7] - 2026-12-10
+
+Documentation release. No changes to the library code (`lib/`); the published code is the same as
+in 1.0.5. Released so that the README on npm shows the new sections.
+
 ### Documentation
 
+- READMEs: new "Documentation for AI agents and auditors" / "Documentación para agentes de IA y
+  auditores" section. It points AI agents to `AGENTS.md`, and answers the documentation checklist
+  of 0xkato (2024), *Get ready for an audit*, with links to the existing docs.
+- `AGENTS.md`: write documentation bottom-up (code and types, then `docs/`, then the READMEs).
 - `AGENTS.md`: instructions for AI coding agents (setup, commands, rules, CI, releases), following
   the [AGENTS.md](https://agents.md/) format, and `CLAUDE.md`, which points to it.
 - `docs/RELEASING.md`: the version bump goes through a pull request, since the `main` ruleset

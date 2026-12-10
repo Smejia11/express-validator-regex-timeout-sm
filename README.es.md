@@ -198,6 +198,32 @@ confianza y qué queda dentro y fuera del alcance) está en [docs/THREAT-MODEL.m
 Para reportar una vulnerabilidad, sigue [SECURITY.md](SECURITY.md) (de forma privada, nunca en un
 issue público).
 
+## Documentación para agentes de IA y auditores
+
+**Agentes de IA.** Las instrucciones para agentes de IA de programación están en
+[AGENTS.md](AGENTS.md), con el formato que mantiene la [Agentic AI Foundation](https://agents.md/) de
+la Linux Foundation: estructura del proyecto, comandos, reglas, estilo de código, pruebas, pull
+requests, releases y seguridad. Claude Code lee `AGENTS.md` desde el 2026-09-18 (versión 2.1.277);
+[CLAUDE.md](CLAUDE.md) solo dice `See @AGENTS.md`, para versiones anteriores, así todas las
+instrucciones quedan en un solo lugar portable.
+
+**Auditores.** Dónde están las respuestas a la lista de documentación de
+[0xkato (2024), *Get ready for an audit*](https://www.0xkato.xyz/Get-ready-for-an-audit/):
+
+| Pregunta | Respuesta en este repositorio |
+| --- | --- |
+| ¿Los comentarios del código están al día? | La API pública está documentada con JSDoc en [`lib/index.d.ts`](lib/index.d.ts), cuyo uso `npm run test:types` comprueba con TypeScript desde CommonJS y ESM. Los comentarios de implementación están en `lib/`. |
+| ¿De qué dependencias de terceros depende el código? | Ninguna en runtime (lo comprueba una prueba). Solo de desarrollo: `eslint`, `express`, `express-validator`, `fast-check`, `typescript`. Ver [Supply chain](docs/SECURITY-PRACTICES.md#2-supply-chain). |
+| ¿Hay una visión general de la arquitectura? | [Modelo de amenazas, sección 1](docs/THREAT-MODEL.md#1-system-context) (diagrama) y [Cómo lo resuelve](#cómo-lo-resuelve). |
+| ¿Están mapeados el flujo de datos y el ciclo de vida? | Flujo de datos: el diagrama de la [sección 1](docs/THREAT-MODEL.md#1-system-context) y las [fronteras de confianza](docs/THREAT-MODEL.md#4-trust-boundaries). Ciclo de vida de una validación: las cinco capas de [Cómo lo resuelve](#cómo-lo-resuelve). Ciclo de vida de un release: [docs/RELEASING.md](docs/RELEASING.md). |
+| ¿Están claros los mecanismos de control de acceso? | La librería corre dentro del proceso de la aplicación y no tiene control de acceso propio. Quién puede cambiarla y publicarla: [checklist del maintainer](docs/SECURITY-PRACTICES.md#6-maintainer-checklist-settings-outside-the-repository) (2FA, ruleset de `main`, entorno `Npm` con aprobación manual, trusted publishing de npm). |
+| ¿Hay evaluación de riesgos y modelo de amenazas? | [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md): activos, actores, fronteras de confianza, amenazas con mitigaciones y pruebas, y qué queda dentro y fuera del alcance. |
+| ¿Hay una lista de los problemas conocidos con explicación? | [Pendientes](docs/THREAT-MODEL.md#9-open-items), [problemas pasados](docs/THREAT-MODEL.md#7-past-issues-grouped), [Modelo de seguridad y limitaciones](#modelo-de-seguridad-y-limitaciones) y los [issues de GitHub](https://github.com/Smejia11/express-validator-regex-timeout-sm/issues). |
+
+La documentación escrita con IA la revisa el maintainer antes del merge, y se escribe de abajo
+hacia arriba (código y tipos, luego `docs/`, luego este README) para que cada nivel se apoye en el
+anterior, como recomienda [Wheeler (2026)](https://openssf.org/blog/2026/01/05/ai-software-development-security-tips-and-the-future-part-2/).
+
 ## Usado en
 
 Proyectos del mismo autor que usan el paquete, cada uno con el problema que cerró y pruebas que
