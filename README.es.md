@@ -170,9 +170,31 @@ const isSlug = regexTimeoutAsync(/[a-z0-9]+(?:-[a-z0-9]+)*/, { pool });
 process.on('SIGTERM', () => server.close(() => pool.close()));
 ```
 
-En el [README en inglés](README.md#use-cases) hay 17 casos de uso: parámetros de ruta, headers,
+### Con Joi
+
+Los validadores son funciones normales, así que también sirven como reglas de Joi. El adaptador
+completo (`joiPattern` y `joiPatternAsync`, probado con Joi 18 en `test/joi`) está en el
+[caso de uso 18 del README en inglés](README.md#18-joi). Se usa así:
+
+```js
+const userSchema = Joi.object({
+  // Regla síncrona: funciona con schema.validate().
+  username: Joi.string().required().custom(joiPattern(/[a-z0-9_]{3,16}/, { maxLength: 16 })),
+  // Regla asíncrona (pool de workers): exige validateAsync().
+  sku: Joi.string().external(joiPatternAsync(/[A-Z]{3}-\d{4}/, { maxLength: 8 })),
+});
+```
+
+- **Nunca pases `regexTimeoutAsync()` a `.custom()`:** Joi no espera promesas ahí y aceptaría
+  cualquier valor. Usa `.custom()` con `regexTimeout()`, o `.external()` con `regexTimeoutAsync()`.
+- Las reglas `.external()` solo corren con `validateAsync()`, después de que pasan todas las demás
+  reglas, y también corren cuando falta la clave (por eso el adaptador deja pasar `undefined`).
+- Los errores de Joi guardan el valor en `details[].context.value`: registra o devuelve
+  `err.message`, que no lo incluye.
+
+En el [README en inglés](README.md#use-cases) hay 18 casos de uso: parámetros de ruta, headers,
 cookies, `.bail()`, patrones desde configuración, `fullMatch: false`, Unicode, uso sin
-express-validator, pruebas y TypeScript.
+express-validator, pruebas, TypeScript y Joi.
 
 ## Modelo de seguridad y limitaciones
 
@@ -213,7 +235,7 @@ instrucciones quedan en un solo lugar portable.
 | Pregunta | Respuesta en este repositorio |
 | --- | --- |
 | ¿Los comentarios del código están al día? | La API pública está documentada con JSDoc en [`lib/index.d.ts`](lib/index.d.ts), cuyo uso `npm run test:types` comprueba con TypeScript desde CommonJS y ESM. Los comentarios de implementación están en `lib/`. |
-| ¿De qué dependencias de terceros depende el código? | Ninguna en runtime (lo comprueba una prueba). Solo de desarrollo: `eslint`, `express`, `express-validator`, `fast-check`, `typescript`. Ver [Supply chain](docs/SECURITY-PRACTICES.md#2-supply-chain). |
+| ¿De qué dependencias de terceros depende el código? | Ninguna en runtime (lo comprueba una prueba). Solo de desarrollo: `eslint`, `express`, `express-validator`, `fast-check`, `joi`, `typescript`. Ver [Supply chain](docs/SECURITY-PRACTICES.md#2-supply-chain). |
 | ¿Hay una visión general de la arquitectura? | [Modelo de amenazas, sección 1](docs/THREAT-MODEL.md#1-system-context) (diagrama) y [Cómo lo resuelve](#cómo-lo-resuelve). |
 | ¿Están mapeados el flujo de datos y el ciclo de vida? | Flujo de datos: el diagrama de la [sección 1](docs/THREAT-MODEL.md#1-system-context) y las [fronteras de confianza](docs/THREAT-MODEL.md#4-trust-boundaries). Ciclo de vida de una validación: las cinco capas de [Cómo lo resuelve](#cómo-lo-resuelve). Ciclo de vida de un release: [docs/RELEASING.md](docs/RELEASING.md). |
 | ¿Están claros los mecanismos de control de acceso? | La librería corre dentro del proceso de la aplicación y no tiene control de acceso propio. Quién puede cambiarla y publicarla: [checklist del maintainer](docs/SECURITY-PRACTICES.md#6-maintainer-checklist-settings-outside-the-repository) (2FA, ruleset de `main`, entorno `Npm` con aprobación manual, trusted publishing de npm). |

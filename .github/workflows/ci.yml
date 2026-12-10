@@ -97,6 +97,10 @@ jobs:
         if: steps.lock.outputs.present == 'true'
         run: npm run test:express
 
+      - name: Joi integration tests
+        if: steps.lock.outputs.present == 'true'
+        run: npm run test:joi
+
       - name: Property-based fuzz tests (fast-check)
         if: steps.lock.outputs.present == 'true'
         run: npm run test:fuzz

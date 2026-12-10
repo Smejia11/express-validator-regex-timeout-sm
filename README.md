@@ -484,6 +484,99 @@ const isUsername = regexTimeoutAsync(/[a-z0-9_]{3,16}/, {
 router.post('/users', body('username').custom(isUsername));
 ```
 
+### 18. Joi
+
+`regexTimeout()` and `regexTimeoutAsync()` are plain functions, so they also work as Joi rules.
+Copy this adapter (it is tested against Joi 18 in `test/joi`; there is no Joi dependency):
+
+```js
+const {
+  codes,
+  defaults,
+  regexTimeout,
+  regexTimeoutAsync,
+  RegexValidationError,
+} = require('express-validator-regex-timeout-sm');
+
+// The reason never contains the value. Joi prints it as
+// '"label" failed custom validation because <reason>'.
+function reason(err, maxLength) {
+  if (err.code === codes.VALUE_TOO_LONG) return `it is longer than ${maxLength} characters`;
+  if (err.code === codes.VALUE_TIMEOUT || err.code === codes.VALUE_UNAVAILABLE) {
+    return 'it could not be checked in time';
+  }
+  return 'it does not have the expected format';
+}
+
+// Sync (node:vm), for Joi's .custom(). Never pass an async validator to .custom():
+// Joi does not wait for promises there, so every value would be accepted.
+function joiPattern(pattern, options = {}) {
+  const validate = regexTimeout(pattern, options);
+  const maxLength = options.maxLength ?? defaults.maxLength;
+  return (value, helpers) => {
+    try {
+      validate(value, { location: 'joi', path: helpers.state.path.join('.') });
+      return value;
+    } catch (err) {
+      if (!(err instanceof RegexValidationError)) throw err;
+      return helpers.error('any.custom', { error: new Error(reason(err, maxLength)) });
+    }
+  };
+}
+
+// Async (worker pool), for Joi's .external(). The schema must then be checked with
+// validateAsync(), and external rules only run after every other rule has passed.
+function joiPatternAsync(pattern, options = {}) {
+  const validate = regexTimeoutAsync(pattern, options);
+  const maxLength = options.maxLength ?? defaults.maxLength;
+  return async (value, helpers) => {
+    if (value === undefined) return undefined; // .external() also runs for missing keys
+    try {
+      await validate(value, { location: 'joi', path: helpers.state.path.join('.') });
+      return undefined; // keep the value
+    } catch (err) {
+      if (!(err instanceof RegexValidationError)) throw err;
+      return helpers.error('any.custom', { error: new Error(reason(err, maxLength)) });
+    }
+  };
+}
+```
+
+```js
+const Joi = require('joi');
+
+const userSchema = Joi.object({
+  // Sync rule: works with schema.validate().
+  username: Joi.string().required().custom(joiPattern(/[a-z0-9_]{3,16}/, { maxLength: 16 })),
+  // Async rule (worker pool, never blocks the event loop): needs validateAsync().
+  sku: Joi.string().external(joiPatternAsync(/[A-Z]{3}-\d{4}/, { maxLength: 8 })),
+});
+
+app.post('/users', async (req, res, next) => {
+  try {
+    req.body = await userSchema.validateAsync(req.body);
+  } catch (err) {
+    if (!err.isJoi) return next(err);
+    // Send err.message, not err.details: Joi keeps the original value in details[].context.
+    return res.status(400).json({ error: err.message });
+  }
+  next();
+});
+```
+
+Things to know about Joi (checked by the tests):
+
+- **Never pass `regexTimeoutAsync()` to `.custom()`.** Joi does not wait for promises there, so
+  every value would be accepted. Use `.custom()` with `regexTimeout()`, or `.external()` with
+  `regexTimeoutAsync()`.
+- `.external()` rules only run with `validateAsync()` (`validate()` throws), and only after every
+  other rule has passed. They also run for missing keys, which is why the adapter lets
+  `undefined` through; use `.required()` to demand the key.
+- The adapter passes Joi's path (for example `items.1`) to `onTimeout` / `onUnavailable` as
+  `info.path`, with `location: 'joi'`.
+- Joi's own error objects keep the value in `details[].context.value`: log or return
+  `err.message`, which does not contain it.
+
 ## API reference
 
 ### `regexTimeout(pattern, options?)`
@@ -626,7 +719,7 @@ for older versions, so every instruction stays in one portable place.
 | Question | Answer in this repository |
 | --- | --- |
 | Are your code comments up to date? | The public API is documented with JSDoc in [`lib/index.d.ts`](lib/index.d.ts), whose usage `npm run test:types` type-checks from CommonJS and ESM. Implementation comments are in `lib/`. |
-| Are there any third-party dependencies that the code relies on? | No runtime dependencies (checked by a test). Development only: `eslint`, `express`, `express-validator`, `fast-check`, `typescript`. See [Supply chain](docs/SECURITY-PRACTICES.md#2-supply-chain). |
+| Are there any third-party dependencies that the code relies on? | No runtime dependencies (checked by a test). Development only: `eslint`, `express`, `express-validator`, `fast-check`, `joi`, `typescript`. See [Supply chain](docs/SECURITY-PRACTICES.md#2-supply-chain). |
 | Is there a system architecture overview? | [Threat model, section 1](docs/THREAT-MODEL.md#1-system-context) (diagram) and [How this package solves it](#how-this-package-solves-it). |
 | Have you mapped out the data flow and transaction lifecycle? | Data flow: the diagram in [section 1](docs/THREAT-MODEL.md#1-system-context) and the [trust boundaries](docs/THREAT-MODEL.md#4-trust-boundaries). Lifecycle of one validation: the five layers in [How this package solves it](#how-this-package-solves-it). Lifecycle of a release: [docs/RELEASING.md](docs/RELEASING.md). |
 | Are access control mechanisms clearly outlined? | The library runs inside the host process and has no access control of its own. Who can change and publish it: [maintainer checklist](docs/SECURITY-PRACTICES.md#6-maintainer-checklist-settings-outside-the-repository) (2FA, `main` ruleset, `Npm` environment with manual approval, npm trusted publishing). |

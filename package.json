@@ -55,10 +55,11 @@
     "test:unit": "node --test --test-reporter=spec test/unit/*.test.js",
     "test:integration": "node --test --test-reporter=spec test/integration/*.test.js test/integration/*.test.mjs",
     "test:express": "node --test --test-reporter=spec test/express/*.test.js",
+    "test:joi": "node --test --test-reporter=spec test/joi/*.test.js",
     "test:types": "tsc -p test/types/tsconfig.json",
     "test:coverage": "node --test --experimental-test-coverage --test-reporter=spec test/unit/*.test.js test/integration/*.test.js test/integration/*.test.mjs",
     "test:fuzz": "node --test --test-reporter=spec test/fuzz/*.test.js",
-    "test:all": "npm test && npm run test:express && npm run test:types && npm run test:fuzz",
+    "test:all": "npm test && npm run test:express && npm run test:joi && npm run test:types && npm run test:fuzz",
     "lint": "eslint .",
     "bench": "node bench/run.js"
   },
@@ -75,6 +76,7 @@
     "express": "^5.1.0",
     "express-validator": "^7.2.1",
     "fast-check": "^4.11.0",
+    "joi": "^18.3.2",
     "typescript": "^7.0.2"
   },
   "publishConfig": {
