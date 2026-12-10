@@ -24,7 +24,7 @@ be stored in the repository).
 | Least common mechanism | Applications can give exposed endpoints a dedicated worker pool, so an attack on one endpoint does not slow down the others. |
 | Avoid TOCTOU | Options objects are read exactly once into private copies (getters cannot change values after validation). |
 | Availability (DoS) | Time limit per evaluation; bounded parallelism (`size`), bounded queue (`maxQueue`) and bounded waiting (`maxWaitMs`); idle workers never keep the process alive. |
-| No information leakage | Error messages are generic and configurable; they never contain the input or the pattern. Hooks receive the input length, never the input; the request-derived `path` and `location` are escaped and length-capped before reaching them. The library never writes to the console. |
+| No information leakage | Error messages are generic and configurable; they never contain the input or the pattern. Hooks receive the input length, never the input; the request-derived `path` and `location` are escaped (control, format, line-separator characters and lone surrogates) and length-capped before reaching them; the docs warn not to log the raw `meta` argument. The library never writes to the console. |
 | Robust error handling | Monitoring hooks cannot break validation: sync throws and async rejections are caught and reported once as a process warning (no log flooding, no unhandled rejections). |
 | Defense in depth | The worker re-validates every message it receives and refuses stateful flags, even though only the pool talks to it. |
 | Dangerous constructs avoided | No `eval`, `new Function` or dynamic code (enforced by ESLint). Patterns must come from developers, never from users (documented). |

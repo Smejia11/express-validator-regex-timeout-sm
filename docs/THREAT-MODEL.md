@@ -114,8 +114,8 @@ limit, by design), **Open** (action recommended, see [section 9](#9-open-items))
 | ID | Threat (CWE) | Mitigation | Evidence | Status |
 |---|---|---|---|---|
 | T15 | Input or pattern leaks through error messages (CWE-209) | Generic, configurable messages; `RegexTimeoutError` carries the input length only. | `test/unit/regex-timeout.test.js` ("never echoes the input or the pattern"), `test/fuzz/fuzz.test.js` | Mitigated |
-| T16 | Hooks leak the input into logs (CWE-532) | Hook `info` carries `inputLength`, never the input. | `test/unit/regex-timeout.test.js` ("receives diagnostics but never the input value") | Mitigated |
-| T17 | Request-controlled field names reach hooks through `info.path` and forge log lines (CWE-117) | With wildcards such as `body('items.*')`, express-validator builds `path` from the request's object keys. Up to 1.0.3 they reached `info.path` unchanged. From 1.0.4, `path` and `location` are escaped (control, line-separator and bidirectional characters as `\uXXXX`, backslashes as `\\`) and cut to 200 characters. | `test/unit/regex-timeout*.test.js` ("escapes request-controlled text"), `test/fuzz/fuzz.test.js` (generated text, in both `onTimeout` and `onUnavailable`) | Mitigated (1.0.4) |
+| T16 | Hooks leak the input into logs (CWE-532) | Hook `info` carries `inputLength`, never the input. The second hook argument, express-validator's `meta`, is passed unchanged so hooks can flag the request; `meta.req` holds the input and `meta.path` is not escaped, so the README and the types say to log `info`, never `meta` (from 1.0.11). | `test/unit/regex-timeout.test.js` ("receives diagnostics but never the input value") | Mitigated (residual: a hook that logs `meta` anyway) |
+| T17 | Request-controlled field names reach hooks through `info.path` and forge log lines (CWE-117) | With wildcards such as `body('items.*')`, express-validator builds `path` from the request's object keys. Up to 1.0.3 they reached `info.path` unchanged. From 1.0.4, `path` and `location` are escaped (control, line-separator and bidirectional characters as `\uXXXX`, backslashes as `\\`) and cut to 200 characters. From 1.0.11 the escaped set also covers every Unicode format character (invisible ones such as zero-width spaces, soft hyphens, the byte order mark and the tag characters, which made different values look identical in a log) and lone surrogates. | `test/unit/regex-timeout*.test.js` ("escapes request-controlled text"), `test/fuzz/fuzz.test.js` (generated text, in both `onTimeout` and `onUnavailable`) | Mitigated (1.0.4; invisible characters 1.0.11) |
 | T18 | A failing hook (throw or rejected promise) breaks validation or floods logs | Hooks wrapped; failures reported once per hook as a process warning. | `test/unit/regex-timeout.test.js` (hook tests) | Mitigated |
 
 ### 6.3 Supply chain and release
@@ -134,8 +134,9 @@ limit, by design), **Open** (action recommended, see [section 9](#9-open-items))
 
 ## 7. Past issues, grouped
 
-All recorded issues so far are in the release pipeline and its documentation. None was a
-vulnerability in the published code.
+Most recorded issues are in the release pipeline and its documentation. The two in the published
+code were incomplete log escaping of request-derived text (T17: fixed in 1.0.4, extended in
+1.0.11); neither let a value pass validation.
 
 | Class | What happened | Fix |
 |---|---|---|
@@ -145,6 +146,7 @@ vulnerability in the published code.
 | CI reliability | Verification failed falsely because npm's review took more than a minute; a re-run would have tried to republish. | Wait up to 10 minutes; skip `npm publish` when the version exists. |
 | Outdated release docs | `RELEASING.md` said to push the version commit and tag to `main`, which the ruleset (created 2026-12-08) rejects; 1.0.5 and 1.0.6 were released through pull requests instead. | 1.0.7: the version bump goes through a `chore(release)` pull request and the tag is created with the GitHub release. |
 | Agent instructions incomplete | `AGENTS.md` did not tell agents to treat the text of issues, pull requests and comments as untrusted data (open item O2, found 2026-12-10). | Rule added to `AGENTS.md`, with the rest of the OpenSSF *Security-Focused Guide for AI Code Assistant Instructions* items that apply. |
+| Log escaping incomplete | An AI-assisted audit of `lib/` on 2026-12-10 (four passes: sync engine and worker, worker pool, options and validators, and active probing plus a 10x fuzz run) found that `info.path` kept invisible format characters (zero-width spaces, soft hyphens, byte order mark, tag characters), so two different client-chosen keys could look identical in a log, and that the docs did not warn against logging the raw `meta` argument. No issue was found in the engine, the pool or the option handling. | 1.0.11: every format character and lone surrogates escaped; docs warn not to log `meta` (T16, T17). |
 | Security tooling off | Dependency review failed with "Forbidden" because the dependency graph was disabled. | Dependency graph, Dependabot alerts and private vulnerability reporting enabled. |
 
 The code-level defences in section 6.1 (T4–T10) target bug classes that are common in validation

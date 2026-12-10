@@ -92,9 +92,10 @@ export interface RegexEventInfo {
   /**
    * Field path, when called by express-validator. It can contain text chosen by
    * the client (with wildcards such as `body('items.*')` it includes the keys
-   * the client sent), so it is made safe to log: control, line-separator and
-   * bidirectional characters are escaped as `\uXXXX` (backslashes as `\\`), and it
-   * is cut to 200 characters plus a `...[truncated, N chars]` marker.
+   * the client sent), so it is made safe to log: control, format (bidirectional
+   * and invisible) and line-separator characters and lone surrogates are escaped
+   * as `\uXXXX` (backslashes as `\\`), and it is cut to 200 characters plus a
+   * `...[truncated, N chars]` marker.
    */
   readonly path?: string;
   /** Request location (body, query, params...), when called by express-validator. Escaped like `path`. */
@@ -103,7 +104,11 @@ export interface RegexEventInfo {
   readonly cause: unknown;
 }
 
-/** A monitoring hook. Errors it throws (or rejections) never affect validation. */
+/**
+ * A monitoring hook. Errors it throws (or rejections) never affect validation.
+ * `meta` is passed unchanged so the hook can flag the request; do not log it:
+ * `meta.req` contains the input and `meta.path` is not escaped (log `info.path`).
+ */
 export type RegexEventHook = (info: RegexEventInfo, meta: ValidatorMeta | undefined) => unknown;
 
 export interface RegexTimeoutOptions {

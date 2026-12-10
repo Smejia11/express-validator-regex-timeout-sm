@@ -176,6 +176,8 @@ const nonStringArb = fc.oneof(
 const UNSAFE_CHARS = [
   '\n', '\r', '\t', '\u0000', '\u001b', '\u007f', '\u0085', '\u009b', '\u061c', '\u200e', '\u200f',
   '\u2028', '\u2029', '\u202a', '\u202e', '\u2066', '\u2069',
+  // Invisible format characters (look-alike values) and lone surrogates.
+  '\u00ad', '\u200b', '\u200d', '\u2060', '\ufeff', '\u{e0041}', '\ud800', '\udc00',
 ];
 const metaTextArb = fc.oneof(
   fc.string({ unit: 'binary', maxLength: 260 }),
@@ -191,9 +193,10 @@ const metaTextArb = fc.oneof(
 // The forgery attempt against log escaping: the same text with every unsafe
 // character replaced by the *literal* text of its escape sequence.
 function literalEscapes(text) {
-  // eslint-disable-next-line no-control-regex -- matching control characters is the point
-  return text.replace(/[\\\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u2028\u2029\u202a-\u202e\u2066-\u2069]/g, (ch) =>
-    ch === '\\' ? '\\\\' : `\\u${ch.charCodeAt(0).toString(16).padStart(4, '0')}`,
+  return text.replace(/[\\\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Cs}]/gu, (ch) =>
+    ch === '\\'
+      ? '\\\\'
+      : [...Array(ch.length).keys()].map((i) => `\\u${ch.charCodeAt(i).toString(16).padStart(4, '0')}`).join(''),
   );
 }
 
@@ -205,11 +208,10 @@ const metaPairArb = metaTextArb.chain((path) =>
 // Helpers
 // ---------------------------------------------------------------------------
 
-// Same character class the library escapes in meta.path / meta.location.
-// eslint-disable-next-line no-control-regex -- matching control characters is the point
-const UNSAFE = /[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u2028\u2029\u202a-\u202e\u2066-\u2069]/;
-// eslint-disable-next-line no-control-regex -- matching control characters is the point
-const UNSAFE_OR_BACKSLASH = /[\\\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u2028\u2029\u202a-\u202e\u2066-\u2069]/;
+// Same character class the library escapes in meta.path / meta.location: control,
+// format (bidirectional and invisible), line and paragraph separators, lone surrogates.
+const UNSAFE = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Cs}]/u;
+const UNSAFE_OR_BACKSLASH = /[\\\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Cs}]/u;
 const TRUNCATED_SUFFIX = /\.\.\.\[truncated, (\d+) chars\]$/;
 const MAX_META_LENGTH = 200;
 
