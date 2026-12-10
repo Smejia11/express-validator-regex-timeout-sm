@@ -131,6 +131,8 @@ These settings live on GitHub or npm and must be enabled by the maintainer:
       `Smejia11/express-validator-regex-timeout-sm`, workflow `release.yml`, environment `Npm`.
       Then, in the package settings on npmjs.com, require two-factor authentication and disallow
       tokens. See [RELEASING.md](RELEASING.md).
+- [x] **Sign-off on web-based commits** required (Settings → General → Commits; enabled
+      2026-12-10), for the Developer Certificate of Origin asked for in CONTRIBUTING.md.
 - [x] **OpenSSF Best Practices badge** (section 5).
 - [x] Commit `package-lock.json` (run `npm install` once) so CI can run lint, type tests,
       the Express integration tests and `npm audit signatures`.
