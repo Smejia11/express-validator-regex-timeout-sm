@@ -8,10 +8,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Documentation
 
+- README use case 18, "Joi" (and a "Con Joi" section in README.es.md): a tested adapter,
+  `joiPattern()` for `.custom()` (sync) and `joiPatternAsync()` for `.external()` (worker pool),
+  with the Joi pitfalls: an async validator in `.custom()` accepts every value, `.external()` needs
+  `validateAsync()` and runs for missing keys, and Joi keeps the value in `details[].context`.
+  No new export and no runtime dependency.
 - The Developer Certificate of Origin (DCO) is no longer required: removed from
   `CONTRIBUTING.md` and the pull request template. GitHub's "sign off on web-based commits"
   setting does not sign squash merges, so the checklist item could not be met. Security
   practices, maintainer checklist: corrected to say so.
+
+### Tests
+
+- `test/joi` (`npm run test:joi`, in `test:all`, CI and the release workflow): the README recipe
+  against real Joi 18, including catastrophic values (sync and in a worker), the Joi path in hook
+  information, and a check that the README shows the tested code verbatim. `joi` added as a
+  development dependency.
 
 ## [1.0.8] - 2026-12-10
 

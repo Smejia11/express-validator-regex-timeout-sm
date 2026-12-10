@@ -34,7 +34,7 @@ be stored in the repository).
 
 | Practice | How it is applied |
 |---|---|
-| Minimal dependencies | Zero runtime dependencies (checked by a test). Development dependencies: `eslint`, `express`, `express-validator`, `typescript`. |
+| Minimal dependencies | Zero runtime dependencies (checked by a test). Development dependencies: `eslint`, `express`, `express-validator`, `fast-check`, `joi`, `typescript`. |
 | No install scripts | The package defines none (checked by a test), and `.npmrc` sets `ignore-scripts=true` so dependencies cannot run scripts during development or CI. |
 | Reproducible installs | `package-lock.json` is committed and CI uses `npm ci` (OpenSSF npm Best Practices Guide). |
 | Only intended files are published | The `files` allowlist in `package.json`, checked by a test that runs `npm pack --dry-run`. |
@@ -87,7 +87,8 @@ be stored in the repository).
   off-by-one on `maxLength`, options read through the prototype, unescaped backslashes):
   each one made a property fail.
 - **Integration tests** with a real HTTP server (no dependencies), with Express + express-validator,
-  and against the published entry points (`require` and `import` by package name).
+  with Joi (the README recipe, which a test keeps identical to the tested code), and against the
+  published entry points (`require` and `import` by package name).
 - **Type tests** for both entry points with `tsc --strict`.
 - **Package tests**: published files, no install scripts, no runtime dependencies.
 - **CI matrix**: Node.js 20, 22, 24 and 26 on Linux, plus Node.js 24 on macOS and Windows.

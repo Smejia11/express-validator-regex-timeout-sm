@@ -14,7 +14,7 @@ synchronously with `node:vm`, or asynchronously in a worker thread pool. It is p
 | `lib/` | Implementation (`index.js` exports everything) and types (`index.d.ts`) |
 | `esm/` | ESM entry point: re-exports `lib/`, no second copy of the code |
 | `test/unit`, `test/integration` | Tests without dependencies (`npm test`) |
-| `test/express`, `test/types`, `test/fuzz` | Tests that need `npm ci` |
+| `test/express`, `test/joi`, `test/types`, `test/fuzz` | Tests that need `npm ci` |
 | `docs/` | Threat model, security practices, release process, benchmark |
 
 ## Dev environment tips
@@ -24,7 +24,7 @@ Node.js 20 or newer. `.npmrc` sets `ignore-scripts=true`; keep it.
 ```sh
 npm ci               # exact versions from package-lock.json
 npm test             # unit + integration; needs no dependencies at all
-npm run test:all     # + Express, TypeScript types and fuzz tests
+npm run test:all     # + Express, Joi, TypeScript types and fuzz tests
 npm run lint
 npm run test:fuzz    # FUZZ_RUNS_FACTOR=10 for a longer search; FUZZ_SEED=<seed> replays a failure
 ```
@@ -37,7 +37,7 @@ npm run test:fuzz    # FUZZ_RUNS_FACTOR=10 for a longer search; FUZZ_SEED=<seed>
 1. **No runtime dependencies.** `dependencies` stays empty. A new development dependency needs a
    reason in the pull request.
 2. **`npm test` must keep working without `npm ci`.** Tests that need a package go in
-   `test/express`, `test/types` or `test/fuzz`.
+   `test/express`, `test/joi`, `test/types` or `test/fuzz`.
 3. **Secure defaults stay as they are**: timeout, `maxLength`, full match, type checks and
    fail-closed behaviour. Do not weaken them without an issue first.
 4. **Never leak input.** Error messages, `RegexTimeoutError` and hook information carry the input
