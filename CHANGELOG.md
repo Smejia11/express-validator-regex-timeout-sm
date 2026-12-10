@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+
+- The Developer Certificate of Origin (DCO) is no longer required: removed from
+  `CONTRIBUTING.md` and the pull request template. GitHub's "sign off on web-based commits"
+  setting does not sign squash merges, so the checklist item could not be met. Security
+  practices, maintainer checklist: corrected to say so.
+
 ## [1.0.8] - 2026-12-10
 
 Documentation release. No changes to the library code (`lib/`); the published code is the same as
