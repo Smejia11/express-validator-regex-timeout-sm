@@ -5,7 +5,7 @@ threats are mitigated and how, and which threats are deliberately out of scope. 
 [SECURITY.md](../SECURITY.md) (how to report) and [SECURITY-PRACTICES.md](SECURITY-PRACTICES.md)
 (how the project is built).
 
-- **Version covered:** 1.0.10 (`main` at the time of writing; no library code changes since 1.0.4). Review it when a trigger in
+- **Version covered:** 1.0.11 (`main` at the time of writing; library code last changed in 1.0.11: hook escaping). Review it when a trigger in
   [section 10](#10-when-to-review-this-document) happens.
 - **Built from:** the source in `lib/` and `esm/`, the README, SECURITY.md, SECURITY-PRACTICES.md,
   RELEASING.md, BENCHMARK.md, AGENTS.md, the test suite, the CI workflows and the git history. The public
