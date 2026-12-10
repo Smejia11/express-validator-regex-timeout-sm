@@ -6,6 +6,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- `info.path` and `info.location` given to the `onTimeout`/`onUnavailable` hooks now also escape
+  every Unicode format character (invisible ones such as zero-width spaces, soft hyphens, the
+  byte order mark and the tag characters) and lone surrogates, so two different keys sent by a
+  client can no longer look identical in a log. Ordinary text, emoji included, is unchanged.
+  Found in an AI-assisted audit of `lib/`.
+
+### Documentation
+
+- README and types: log the hook `info`, never the `meta` argument (`meta.req` contains the input
+  and `meta.path` is not escaped).
+
 ## [1.0.10] - 2026-12-10
 
 Security process and documentation release. No changes to the library code (`lib/`); the

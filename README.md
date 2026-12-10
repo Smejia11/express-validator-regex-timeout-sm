@@ -317,8 +317,11 @@ const isCode = regexTimeoutAsync(/(?:[a-z]+\d*)+/, {
 
 A timeout on a pattern you wrote is either an attack or a pattern that needs fixing; both deserve
 an alert. `info.path` can contain text chosen by the client (with `body('items.*')` it includes the
-keys the client sent), so it is escaped before it reaches the hook: control, line-separator and
-bidirectional characters become `\uXXXX`, and it is cut to 200 characters. It can be logged as is. Hooks can be async; if a hook throws or rejects, validation still fails closed and a
+keys the client sent), so it is escaped before it reaches the hook: control, format
+(bidirectional and invisible, such as zero-width spaces) and line-separator characters and lone
+surrogates become `\uXXXX`, and it is cut to 200 characters. It can be logged as is. Log `info`,
+never the second argument `meta`: `meta.req` holds the whole request, including the value that
+was rejected, and `meta.path` is not escaped. Hooks can be async; if a hook throws or rejects, validation still fails closed and a
 single process warning (`REGEX_TIMEOUT_HOOK_ERROR`) is emitted per hook.
 
 ### 9. Answer 503 when a value could not be validated
@@ -616,7 +619,9 @@ Default messages:
 
 Hook `info` object (frozen): `{ code, mode: 'sync' | 'async', pattern, flags, timeoutMs, inputLength, path?, location?, cause }`.
 `pattern` is the effective pattern (after the full-match wrapping). `meta` is express-validator's
-`meta` argument (`{ req, location, path, ... }`), or `undefined` outside express-validator.
+`meta` argument (`{ req, location, path, ... }`), or `undefined` outside express-validator. It is
+passed unchanged so hooks can flag the request; do not log it, because `meta.req` contains the
+input and `meta.path` is not escaped (log `info.path` instead).
 
 ### `testWithTimeout(pattern, input, options?)` → `boolean`
 

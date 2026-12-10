@@ -176,6 +176,26 @@ describe('regexTimeout() — onTimeout hook', () => {
     }
   });
 
+  it('escapes invisible format characters and lone surrogates (no look-alike values in logs)', () => {
+    const calls = [];
+    const validator = regexTimeout(EVIL_PATTERN, { timeoutMs: 20, onTimeout: (info) => calls.push(info) });
+    // "adm<zero-width space>in" would look exactly like "admin" in a log, and tag characters
+    // (U+E0000 block) can hide whole invisible words ("ASCII smuggling").
+    const meta = {
+      location: 'body\ufeff',
+      path: 'adm\u200bin.\u00ad\u200d\u2060\u{e0041}\ud800x\udc00',
+    };
+    rejectionOf(() => validator(evilInput(), meta));
+    assert.equal(
+      calls[0].path,
+      'adm\\u200bin.\\u00ad\\u200d\\u2060\\udb40\\udc41\\ud800x\\udc00',
+    );
+    assert.equal(calls[0].location, 'body\\ufeff');
+    // Emoji and other visible characters outside the BMP stay as they are.
+    rejectionOf(() => validator(evilInput(), { path: 'items.😀', location: 'body' }));
+    assert.equal(calls[1].path, 'items.😀');
+  });
+
   it('keeps ordinary paths unchanged and caps very long ones', () => {
     const calls = [];
     const validator = regexTimeout(EVIL_PATTERN, { timeoutMs: 20, onTimeout: (info) => calls.push(info) });
