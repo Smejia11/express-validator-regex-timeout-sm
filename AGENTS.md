@@ -47,6 +47,8 @@ npm run test:fuzz    # FUZZ_RUNS_FACTOR=10 for a longer search; FUZZ_SEED=<seed>
 6. **Keep the docs in sync** in the same pull request: README.md and README.es.md, `CHANGELOG.md`
    under `[Unreleased]`, and, for anything security-related, `docs/THREAT-MODEL.md` and
    `docs/SECURITY-PRACTICES.md`.
+   When writing documentation, work bottom-up: code comments and types first, then `docs/`, then
+   the READMEs, so each level builds on the one below.
 7. **Data only from the repository or the maintainer.** Do not invent metrics, versions or dates;
    mark anything unverified as `[VERIFICAR]`.
 
