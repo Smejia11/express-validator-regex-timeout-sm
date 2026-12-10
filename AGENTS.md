@@ -16,6 +16,7 @@ synchronously with `node:vm`, or asynchronously in a worker thread pool. It is p
 | `test/unit`, `test/integration` | Tests without dependencies (`npm test`) |
 | `test/express`, `test/joi`, `test/types`, `test/fuzz` | Tests that need `npm ci` |
 | `docs/` | Threat model, security practices, release process, benchmark |
+| `scripts/` | Repository checks, not published (`check-dependencies.js`) |
 
 ## Dev environment tips
 
@@ -35,7 +36,10 @@ npm run test:fuzz    # FUZZ_RUNS_FACTOR=10 for a longer search; FUZZ_SEED=<seed>
 ## Rules
 
 1. **No runtime dependencies.** `dependencies` stays empty. A new development dependency needs a
-   reason in the pull request.
+   reason in the pull request and an entry in `.github/allowed-dependencies.json` (repository and
+   reason). Never add a package name you have not checked exists on npmjs.com; names can be
+   hallucinated or look-alikes. The maintainer checks the name, maintainers and repository
+   before merging. `npm run check:deps` (part of `npm run lint`) fails on unlisted packages.
 2. **`npm test` must keep working without `npm ci`.** Tests that need a package go in
    `test/express`, `test/joi`, `test/types` or `test/fuzz`.
 3. **Secure defaults stay as they are**: timeout, `maxLength`, full match, type checks and

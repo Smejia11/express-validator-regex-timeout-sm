@@ -77,6 +77,11 @@ jobs:
             echo "::warning title=package-lock.json is missing::Run 'npm install' and commit package-lock.json to enable lint, type tests and the Express integration tests."
           fi
 
+      # Before installing anything: every package must be in .github/allowed-dependencies.json
+      # and the lockfile may only point to registry.npmjs.org with sha512 hashes.
+      - name: Check approved dependencies
+        run: npm run check:deps
+
       - name: Install development dependencies (no install scripts)
         if: steps.lock.outputs.present == 'true'
         run: npm ci

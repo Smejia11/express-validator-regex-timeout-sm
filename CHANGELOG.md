@@ -6,6 +6,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Only approved development dependencies: every package in `devDependencies` and
+  `peerDependencies` must be listed, with its repository and reason, in
+  `.github/allowed-dependencies.json`. The new `npm run check:deps` (also run by `npm run lint`,
+  CI and the release workflow, before `npm ci`) rejects unlisted names, which may be hallucinated
+  by AI tools or imitate real packages, as well as lockfile entries outside `registry.npmjs.org`
+  or without a sha512 hash, and versions that are aliases, git, URLs or local paths.
+  Following the OpenSSF *Security-Focused Guide for AI Code Assistant Instructions*.
+- Dependency review now shows the OpenSSF Scorecard of each changed package and warns below 3.
+
 ### Documentation
 
 - `SECURITY.md`: a report must include a sample input that reproduces the vulnerability, and the

@@ -35,12 +35,13 @@ be stored in the repository).
 | Practice | How it is applied |
 |---|---|
 | Minimal dependencies | Zero runtime dependencies (checked by a test). Development dependencies: `eslint`, `express`, `express-validator`, `fast-check`, `joi`, `typescript`. |
+| Approved dependencies only | Every package in `devDependencies` and `peerDependencies` must be listed, with its repository and reason, in `.github/allowed-dependencies.json` after the maintainer checks it on npmjs.com; this guards against names that do not exist or imitate real packages (hallucinated by AI tools, typosquatting). `npm run check:deps` enforces it, and also requires every `package-lock.json` entry to come from `registry.npmjs.org` with a sha512 hash and every version to be a registry range (no aliases, git, URLs or local paths). CI and the release workflow run it before `npm ci`. Following the OpenSSF *Security-Focused Guide for AI Code Assistant Instructions* ("Do not add dependencies that may be malicious or hallucinated"). |
 | No install scripts | The package defines none (checked by a test), and `.npmrc` sets `ignore-scripts=true` so dependencies cannot run scripts during development or CI. |
 | Reproducible installs | `package-lock.json` is committed and CI uses `npm ci` (OpenSSF npm Best Practices Guide). |
 | Only intended files are published | The `files` allowlist in `package.json`, checked by a test that runs `npm pack --dry-run`. |
 | Registry signatures | CI runs `npm audit signatures` after installing development dependencies. |
 | Automated updates | Dependabot for npm and GitHub Actions (weekly, grouped). |
-| Dependency review | Pull requests that add vulnerable dependencies (moderate severity or higher) are blocked by `dependency-review-action`. |
+| Dependency review | Pull requests that add vulnerable dependencies (moderate severity or higher) are blocked by `dependency-review-action`, which also shows the OpenSSF Scorecard of each changed package and warns below 3. |
 | Signed provenance | From 1.0.1, releases are published from GitHub Actions with [npm provenance](https://docs.npmjs.com/generating-provenance-statements) (a signed SLSA attestation linking the package to this repository and workflow), and the workflow checks that the registry recorded it. 1.0.0 was published manually and has no attestation. |
 | No long-lived publish tokens | The release workflow is ready for [npm trusted publishing](https://docs.npmjs.com/trusted-publishers) (OIDC), which removes the need for an npm token. |
 
