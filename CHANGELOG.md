@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.9] - 2026-12-10
+
+Documentation and tests release. No changes to the library code (`lib/`); the published code is
+the same as in 1.0.5. Released so that the README on npm shows the Joi recipe.
+
 ### Documentation
 
 - README use case 18, "Joi" (and a "Con Joi" section in README.es.md): a tested adapter,
