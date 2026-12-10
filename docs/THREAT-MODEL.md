@@ -57,7 +57,7 @@ flowchart LR
 | Configuration store | Trusted (documented) | Patterns loaded from configuration (README use case 12). |
 | Contributor | Untrusted until reviewed | Pull requests (code, workflows, dependencies). |
 | AI coding agent | Untrusted until reviewed, like a contributor | Pull requests prepared following [AGENTS.md](../AGENTS.md) (`CLAUDE.md` only points to it). |
-| AI review bot (CodeRabbit) | Advisory, untrusted output | Review comments on every pull request (GitHub App, configured in `.coderabbit.yaml`). It cannot approve a required check or merge. |
+| AI review bot (CodeRabbit) | Advisory, untrusted output | Review comments on every pull request that is not a draft (GitHub App, configured in `.coderabbit.yaml`, `auto_review.drafts: false`). It cannot approve a required check or merge. |
 | Dependency and action authors | Partially trusted | Development dependencies and GitHub Actions used in CI. |
 | Maintainer | Trusted | Merges to `main`, GitHub releases, deployment approval in the `Npm` environment. |
 

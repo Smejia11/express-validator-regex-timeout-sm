@@ -56,7 +56,7 @@ be stored in the repository).
 | Bounded jobs | `timeout-minutes` on every job and `concurrency` to cancel outdated runs. |
 | Protected releases | The publish job runs only for published GitHub releases, checks that the tag matches `package.json`, runs the tests first and uses the `Npm` environment (which can require manual approval). |
 | Static analysis (SAST) | CodeQL with the `security-extended` query suite on every push, pull request and weekly. |
-| AI review of every pull request | CodeRabbit (GitHub App) reviews each pull request with path instructions from `.coderabbit.yaml` (secure defaults, no input in errors or hooks, pinned actions, approved dependencies). Advisory only: not a required check, and its comments are verified before acting on them (T28). |
+| AI review of every pull request | CodeRabbit (GitHub App) reviews each pull request that is not a draft (`auto_review.drafts: false`) with path instructions from `.coderabbit.yaml` (secure defaults, no input in errors or hooks, pinned actions, approved dependencies). Advisory only: not a required check, and its comments are verified before acting on them (T28). |
 | Security health metrics | OpenSSF Scorecard runs weekly and on pushes to `main`; results are published (badge) and uploaded to code scanning. |
 
 ## 4. Verification
