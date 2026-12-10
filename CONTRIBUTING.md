@@ -42,8 +42,6 @@ The repository's `.npmrc` sets `ignore-scripts=true`, so dependencies never run 
 ## Commits and pull requests
 
 - Use clear commit messages in the imperative mood ("Add maxWaitMs option").
-- Sign off your commits to certify the [Developer Certificate of Origin](https://developercertificate.org/):
-  `git commit -s` adds a `Signed-off-by:` line with your name and email.
 - Open a pull request against `main`. All CI checks must pass and at least one maintainer review
   is required before merging.
 - Keep pull requests focused: one logical change per pull request.

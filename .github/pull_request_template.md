@@ -9,4 +9,3 @@
 - [ ] Types (`lib/index.d.ts`), README and `CHANGELOG.md` updated if needed
 - [ ] No new runtime dependencies
 - [ ] Error messages and hook information do not contain user input
-- [ ] Commits are signed off (`git commit -s`, Developer Certificate of Origin)

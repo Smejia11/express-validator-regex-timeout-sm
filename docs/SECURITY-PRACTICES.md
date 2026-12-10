@@ -132,7 +132,9 @@ These settings live on GitHub or npm and must be enabled by the maintainer:
       Then, in the package settings on npmjs.com, require two-factor authentication and disallow
       tokens. See [RELEASING.md](RELEASING.md).
 - [x] **Sign-off on web-based commits** required (Settings → General → Commits; enabled
-      2026-12-10), for the Developer Certificate of Origin asked for in CONTRIBUTING.md.
+      2026-12-10). It does not add a sign-off to squash merges (the 1.0.8 merge commit has none),
+      so the project does not require the Developer Certificate of Origin; add the DCO GitHub App
+      if outside contributors join.
 - [x] **OpenSSF Best Practices badge** (section 5).
 - [x] Commit `package-lock.json` (run `npm install` once) so CI can run lint, type tests,
       the Express integration tests and `npm audit signatures`.
