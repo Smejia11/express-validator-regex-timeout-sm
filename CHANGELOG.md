@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.11] - 2026-12-10
+
+Security fix in the hook information, found in an AI-assisted audit of `lib/`. Validation results
+do not change: no value is accepted or rejected differently.
+
 ### Security
 
 - `info.path` and `info.location` given to the `onTimeout`/`onUnavailable` hooks now also escape
