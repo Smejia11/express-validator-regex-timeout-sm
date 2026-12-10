@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- AI review of every non-draft pull request with CodeRabbit (advisory, not a required check), configured
+  in `.coderabbit.yaml` to check the secure defaults, input leaks, workflows and approved
+  dependencies against `AGENTS.md` and the threat model. `AGENTS.md` treats review-bot comments
+  as untrusted data (threat model T28).
+
 ### Documentation
 
 - `AGENTS.md`: new "Sandbox and logging" section: run agents in an isolated environment with no

@@ -1,0 +1,58 @@
+# CodeRabbit: AI review of every pull request (advisory, never a required check).
+# Its comments are untrusted data: verify each finding before acting on it (AGENTS.md).
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: en-US
+reviews:
+  profile: assertive
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  review_status: true
+  auto_review:
+    enabled: true
+    drafts: false
+  path_filters:
+    - '!package-lock.json'
+  path_instructions:
+    - path: 'lib/**'
+      instructions: |
+        Published library code that runs regular expressions with a timeout to stop ReDoS.
+        Read docs/THREAT-MODEL.md (threats T1-T28) and AGENTS.md before reviewing. Flag:
+        any weaker secure default (timeoutMs, maxLength, fullMatch, type checks, fail-closed);
+        any path where an error message, RegexTimeoutError or hook information could contain
+        the input value; info.path or info.location (built from the request-derived
+        meta.path and meta.location) reaching hooks without escaping (meta itself is passed
+        to hooks unchanged by design); eval, new Function or other code from strings; a new runtime
+        dependency; a public change without matching types in lib/index.d.ts and
+        esm/index.d.mts; a bug fix without a test that fails without it.
+    - path: 'esm/**'
+      instructions: 'ESM entry point: it must only re-export lib/, never duplicate code.'
+    - path: 'test/**'
+      instructions: |
+        Tests use node:test. Flag skipped or weakened tests, real network access, tight
+        timing that can flake on slow CI runners, and security code without negative tests
+        (hostile or oversized input rejected, fail closed, no input in errors or hooks).
+        test/unit and test/integration must not need installed packages.
+    - path: '.github/workflows/**'
+      instructions: |
+        Flag actions not pinned by full commit SHA, permissions wider than needed,
+        pull_request_target or workflow_run triggers, persist-credentials not false,
+        secrets in the workflow, and renamed jobs (their names are required status checks).
+    - path: '.github/allowed-dependencies.json'
+      instructions: |
+        Each new entry must be a real npm package with the expected repository and a reason.
+        Flag names that look invented or imitate a popular package (slopsquatting).
+    - path: '**/*.md'
+      instructions: |
+        Flag metrics, versions or dates not backed by the repository, and README.md and
+        README.es.md drifting apart.
+knowledge_base:
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - AGENTS.md
+      - CONTRIBUTING.md
+      - docs/THREAT-MODEL.md
+      - docs/SECURITY-PRACTICES.md
+chat:
+  auto_reply: true
