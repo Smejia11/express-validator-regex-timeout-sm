@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.12] - 2026-12-11
+
+Documentation, CI and release-process changes for the OpenSSF Baseline. The library code does not
+change: no value is accepted or rejected differently.
+
 ### Security
 
 - Every GitHub release gets a CycloneDX SBOM (`express-validator-regex-timeout-sm-X.Y.Z.cdx.json`),
