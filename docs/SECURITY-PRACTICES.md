@@ -10,7 +10,8 @@ how the project maps to the **OpenSSF Best Practices badge** and **OpenSSF Score
 **checklist of repository settings** that the maintainer must enable on GitHub and npm (they cannot
 be stored in the repository). The rules and thresholds these controls enforce (secrets, SCA, SAST,
 VEX) are in [SECURITY-POLICIES.md](SECURITY-POLICIES.md); who has access to what is in
-[GOVERNANCE.md](../GOVERNANCE.md).
+[GOVERNANCE.md](../GOVERNANCE.md); the argument that the security requirements are met is in
+[ASSURANCE-CASE.md](ASSURANCE-CASE.md).
 
 ## 1. Secure design in the code
 

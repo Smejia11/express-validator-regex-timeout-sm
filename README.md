@@ -711,7 +711,8 @@ npm provenance (from 1.0.1), a security policy and a documented release process.
 [docs/SECURITY-PRACTICES.md](docs/SECURITY-PRACTICES.md) for the full mapping and
 [docs/SECURITY-POLICIES.md](docs/SECURITY-POLICIES.md) for the policies on secrets, dependency and
 static analysis findings, and VEX. The threat model (assets, trust boundaries, threats in and out of scope) is in
-[docs/THREAT-MODEL.md](docs/THREAT-MODEL.md).
+[docs/THREAT-MODEL.md](docs/THREAT-MODEL.md), and the argument that the security requirements are
+met is in [docs/ASSURANCE-CASE.md](docs/ASSURANCE-CASE.md).
 
 ## Documentation for AI agents and auditors
 
@@ -763,6 +764,6 @@ value) in one call.
 ## Contributing, security policy and license
 
 - Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Roles and access:
-  [GOVERNANCE.md](GOVERNANCE.md).
+  [GOVERNANCE.md](GOVERNANCE.md). Plans for the next year: [ROADMAP.md](ROADMAP.md).
 - Please report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
 - [MIT](LICENSE) © Santiago Mejía Oquendo

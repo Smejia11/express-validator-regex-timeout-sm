@@ -219,7 +219,9 @@ curso *Developing Secure Software (LFD121)* de la Linux Foundation. El detalle e
 [docs/SECURITY-PRACTICES.md](docs/SECURITY-PRACTICES.md), y las políticas sobre secretos, hallazgos
 de análisis de dependencias y de análisis estático, y VEX, en
 [docs/SECURITY-POLICIES.md](docs/SECURITY-POLICIES.md). Los roles y quién tiene acceso a qué están en
-[GOVERNANCE.md](GOVERNANCE.md). El modelo de amenazas (activos, fronteras de
+[GOVERNANCE.md](GOVERNANCE.md). El argumento de por qué se cumplen los requisitos de seguridad está en
+[docs/ASSURANCE-CASE.md](docs/ASSURANCE-CASE.md) y los planes para el próximo año en
+[ROADMAP.md](ROADMAP.md). El modelo de amenazas (activos, fronteras de
 confianza y qué queda dentro y fuera del alcance) está en [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md).
 
 Para reportar una vulnerabilidad, sigue [SECURITY.md](SECURITY.md) (de forma privada, nunca en un
