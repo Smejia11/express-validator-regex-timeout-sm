@@ -1,0 +1,10 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://github.com/Smejia11/express-validator-regex-timeout-sm/blob/main/docs/vex.openvex.json",
+  "author": "Santiago Mejía Oquendo (https://github.com/Smejia11)",
+  "role": "Maintainer",
+  "timestamp": "2026-12-11T00:00:00Z",
+  "version": 1,
+  "tooling": "Maintained by hand; see docs/SECURITY-POLICIES.md section 4",
+  "statements": []
+}

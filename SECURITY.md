@@ -9,7 +9,19 @@ This package exists to make input validation safer, so security reports are very
 | 1.x (latest minor) | ✅ |
 | < 1.0 | ❌ |
 
-Security fixes are released as a new patch or minor version of the latest major line.
+**Scope of support.** Only the latest minor version of the latest major line (today 1.x) receives
+fixes: bug fixes and security fixes are released as a new patch or minor version of that line, and
+users upgrade within the major version to get them, which SemVer keeps backwards compatible.
+
+**Duration and end of security updates.**
+
+- An older minor or patch version stops receiving security updates as soon as a newer minor or
+  patch version of the same major line is published.
+- When a new major version is published, the previous major line keeps receiving fixes for
+  critical and high severity vulnerabilities for **6 months**, and stops receiving any update after
+  that. The end date is announced in the release notes of the new major version and in this table.
+- A version that is no longer supported and has a known vulnerability is deprecated on npm with a
+  message that names the fixed version (see [RELEASING.md](docs/RELEASING.md#if-something-goes-wrong)).
 
 ## Reporting a vulnerability
 
@@ -92,3 +104,27 @@ dependencies with:
 ```sh
 npm audit signatures
 ```
+
+### Verifying who published a release
+
+A genuine release is published by the `Release` workflow of this repository, never by a person
+from their machine. To check the identity behind a version (1.0.1 or later):
+
+1. Read the provenance attestation:
+
+   ```sh
+   npm view express-validator-regex-timeout-sm@<version> dist.attestations --json
+   ```
+
+   or open the **Provenance** section of the version on npmjs.com.
+2. Check that it names the source repository `github.com/Smejia11/express-validator-regex-timeout-sm`,
+   the workflow `.github/workflows/release.yml`, the tag `v<version>` and a commit on `main`.
+3. Open the linked GitHub Actions run: it must be a run of the `Release` workflow for that tag,
+   approved in the `Npm` environment by a maintainer listed in [GOVERNANCE.md](GOVERNANCE.md).
+
+A version without an attestation, or whose attestation names another repository or workflow, was
+not published by this project's release process; please report it as described above.
+
+Each GitHub release also has a CycloneDX SBOM attached
+(`express-validator-regex-timeout-sm-<version>.cdx.json`) that lists the package and its
+dependencies.

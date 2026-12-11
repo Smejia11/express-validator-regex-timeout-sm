@@ -8,7 +8,7 @@ threats are mitigated and how, and which threats are deliberately out of scope. 
 - **Version covered:** 1.0.11 (`main` at the time of writing; library code last changed in 1.0.11: hook escaping). Review it when a trigger in
   [section 10](#10-when-to-review-this-document) happens.
 - **Built from:** the source in `lib/` and `esm/`, the README, SECURITY.md, SECURITY-PRACTICES.md,
-  RELEASING.md, BENCHMARK.md, AGENTS.md, the test suite, the CI workflows and the git history. The public
+  SECURITY-POLICIES.md, GOVERNANCE.md, RELEASING.md, BENCHMARK.md, AGENTS.md, the test suite, the CI workflows and the git history. The public
   history starts on 2026-12-05 with a single import commit, so earlier development history is not
   available. No security advisories have been published and no issues have been reported
   (checked with the GitHub API on 2026-12-10).
