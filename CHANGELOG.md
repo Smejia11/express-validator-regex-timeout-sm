@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Documentation
 
+- New `ROADMAP.md`: plans for the next year (including recipes for Zod and other validation
+  libraries) and what is not planned.
+- New `docs/ASSURANCE-CASE.md`: why the security requirements are met (threat model, trust
+  boundaries, secure design principles, common weaknesses countered).
 - README, README.es and `docs/SECURITY-PRACTICES.md`: OpenSSF Baseline badge and the status of the
   OSPS Baseline levels 1 to 3. The badge links to the level 2 page (`/projects/17459/baseline-2`),
   since `/projects/17459` opens the Best Practices (passing) page.
