@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `CONTRIBUTING.md`: every commit must be signed off (`git commit -s`, Developer Certificate of
   Origin), checked by the DCO GitHub App. `AGENTS.md`: agents still never sign off; the maintainer
   decides on the DCO check of an agent's pull request.
+- Threat model T24, `AGENTS.md` and the maintainer checklist: the `main` ruleset now also requires
+  the `DCO` check and CodeQL code scanning results (high or higher security alerts and error
+  alerts block merging).
 
 ## [1.0.12] - 2026-12-11
 

@@ -88,6 +88,8 @@ npm run test:fuzz    # FUZZ_RUNS_FACTOR=10 for a longer search; FUZZ_SEED=<seed>
 - Do not rename the CI jobs: their names are the required status checks of the `main` ruleset
   (`Test (Node.js 20.x/22.x/24.x/26.x, ubuntu-latest)`, `Lint, types, coverage and Express
   integration`, `Analyze (javascript-typescript)`, `Analyze (actions)`, `Dependency review`).
+  The ruleset also requires the `DCO` check (DCO GitHub App) and CodeQL code scanning results
+  (no new alert of high security severity or higher, no error-level alert).
 - GitHub Actions are pinned by full commit SHA with the version in a comment; keep
   `permissions: contents: read` unless a job needs more.
 - `main` only changes through pull requests (squash merge). Never force-push and never push to
