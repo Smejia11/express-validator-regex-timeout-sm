@@ -125,8 +125,9 @@ example the test policy, the reporting process or the release process), update t
 
 The same project also answers the [Open Source Project Security Baseline](https://baseline.openssf.org/)
 (OSPS Baseline) levels 1 to 3. As of 2026-12-11 every level 1 control is met; the only unmet
-controls are OSPS-LE-01.01 at level 2 (a Developer Certificate of Origin sign-off is not required
-on every commit) and OSPS-QA-07.01 at level 3 (a non-author approval before merging, which needs a
+controls are OSPS-LE-01.01 at level 2 (a Developer Certificate of Origin sign-off on every commit:
+the DCO GitHub App is installed, and the control is met once its check is required in the `main`
+ruleset, see section 6) and OSPS-QA-07.01 at level 3 (a non-author approval before merging, which needs a
 second maintainer, see T24 in [THREAT-MODEL.md](THREAT-MODEL.md)). The policies that the level 2
 and 3 controls ask for are in [SECURITY-POLICIES.md](SECURITY-POLICIES.md) and
 [GOVERNANCE.md](../GOVERNANCE.md).
@@ -151,9 +152,11 @@ These settings live on GitHub or npm and must be enabled by the maintainer:
       Then, in the package settings on npmjs.com, require two-factor authentication and disallow
       tokens. See [RELEASING.md](RELEASING.md).
 - [x] **Sign-off on web-based commits** required (Settings → General → Commits; enabled
-      2026-12-10). It does not add a sign-off to squash merges (the 1.0.8 merge commit has none),
-      so the project does not require the Developer Certificate of Origin; add the DCO GitHub App
-      if outside contributors join.
+      2026-12-10). It does not add a sign-off to squash merges (the 1.0.8 merge commit has none).
+- [x] **DCO GitHub App** installed on the repository (2026-12-11): it checks that every commit of
+      a pull request carries a `Signed-off-by:` line (CONTRIBUTING.md).
+- [ ] **DCO as a required check**: add the `DCO` status check to the `main` ruleset, so pull
+      requests with commits that are not signed off cannot be merged (OSPS-LE-01.01).
 - [ ] **Code scanning merge protection**: in the `main` ruleset, add *Require code scanning
       results* with tool **CodeQL**, security alerts **High or higher** and alerts **Errors**, so
       CodeQL alerts at those levels block merging ([SECURITY-POLICIES.md](SECURITY-POLICIES.md#3-static-analysis-sast)).

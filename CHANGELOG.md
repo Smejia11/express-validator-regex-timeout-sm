@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - README, README.es and `docs/SECURITY-PRACTICES.md`: OpenSSF Baseline badge and the status of the
   OSPS Baseline levels 1 to 3.
+- `CONTRIBUTING.md`: every commit must be signed off (`git commit -s`, Developer Certificate of
+  Origin), checked by the DCO GitHub App. `AGENTS.md`: agents still never sign off; the maintainer
+  decides on the DCO check of an agent's pull request.
 
 ## [1.0.12] - 2026-12-11
 

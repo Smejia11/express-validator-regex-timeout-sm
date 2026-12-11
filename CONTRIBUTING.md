@@ -45,6 +45,11 @@ The repository's `.npmrc` sets `ignore-scripts=true`, so dependencies never run 
 ## Commits and pull requests
 
 - Use clear commit messages in the imperative mood ("Add maxWaitMs option").
+- **Sign off every commit** with `git commit -s`. The `Signed-off-by:` line certifies the
+  [Developer Certificate of Origin](https://developercertificate.org/): that you wrote the change
+  or otherwise have the right to submit it under the project's license. The DCO check (GitHub
+  App) fails on pull requests with commits that are not signed off; fix them with
+  `git rebase --signoff main` and push again.
 - Open a pull request against `main`. All CI checks must pass and at least one maintainer review
   is required before merging.
 - Keep pull requests focused: one logical change per pull request.
