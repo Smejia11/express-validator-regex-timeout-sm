@@ -4,6 +4,7 @@
 [![CodeQL](https://github.com/Smejia11/express-validator-regex-timeout-sm/actions/workflows/codeql.yml/badge.svg)](https://github.com/Smejia11/express-validator-regex-timeout-sm/actions/workflows/codeql.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Smejia11/express-validator-regex-timeout-sm/badge)](https://scorecard.dev/viewer/?uri=github.com/Smejia11/express-validator-regex-timeout-sm)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17459/badge)](https://www.bestpractices.dev/projects/17459)
+[![OpenSSF Baseline](https://www.bestpractices.dev/projects/17459/baseline)](https://www.bestpractices.dev/projects/17459)
 [![npm](https://img.shields.io/npm/v/express-validator-regex-timeout-sm)](https://www.npmjs.com/package/express-validator-regex-timeout-sm)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 

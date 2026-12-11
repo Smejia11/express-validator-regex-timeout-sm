@@ -135,7 +135,10 @@ Leave a trace of agent work:
   provides one, a link to the session (for example `Claude-Session:`), so a reviewer can read how
   the change was made.
 - The pull request says that an agent prepared it and lists the checks it ran and their results.
-- Do not add `Signed-off-by:` for an agent: a sign-off is a person's statement.
+- Do not add `Signed-off-by:` for an agent: a sign-off is a person's statement. The DCO check
+  therefore fails on an agent's pull request; the maintainer reviews the change and, only if they
+  accept responsibility for it under the Developer Certificate of Origin, sets the check to pass
+  from its details page (or adds the sign-off themselves) before merging.
 
 ## Security
 
