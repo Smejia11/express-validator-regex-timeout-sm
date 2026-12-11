@@ -119,6 +119,18 @@ The project is registered as [project 17459](https://www.bestpractices.dev/proje
 reached 100% of the "passing" criteria on 2026-12-08. When a change affects a criterion (for
 example the test policy, the reporting process or the release process), update the answers there.
 
+### OpenSSF Baseline
+
+[![OpenSSF Baseline](https://www.bestpractices.dev/projects/17459/baseline)](https://www.bestpractices.dev/projects/17459)
+
+The same project also answers the [Open Source Project Security Baseline](https://baseline.openssf.org/)
+(OSPS Baseline) levels 1 to 3. As of 2026-12-11 every level 1 control is met; the only unmet
+controls are OSPS-LE-01.01 at level 2 (a Developer Certificate of Origin sign-off is not required
+on every commit) and OSPS-QA-07.01 at level 3 (a non-author approval before merging, which needs a
+second maintainer, see T24 in [THREAT-MODEL.md](THREAT-MODEL.md)). The policies that the level 2
+and 3 controls ask for are in [SECURITY-POLICIES.md](SECURITY-POLICIES.md) and
+[GOVERNANCE.md](../GOVERNANCE.md).
+
 ## 6. Maintainer checklist (settings outside the repository)
 
 These settings live on GitHub or npm and must be enabled by the maintainer:
