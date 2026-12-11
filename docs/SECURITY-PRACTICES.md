@@ -121,7 +121,7 @@ example the test policy, the reporting process or the release process), update t
 
 ### OpenSSF Baseline
 
-[![OpenSSF Baseline](https://www.bestpractices.dev/projects/17459/baseline)](https://www.bestpractices.dev/projects/17459)
+[![OpenSSF Baseline](https://www.bestpractices.dev/projects/17459/baseline)](https://www.bestpractices.dev/projects/17459/baseline-2)
 
 The same project also answers the [Open Source Project Security Baseline](https://baseline.openssf.org/)
 (OSPS Baseline) levels 1 to 3. As of 2026-12-11 every level 1 control is met; the only unmet
