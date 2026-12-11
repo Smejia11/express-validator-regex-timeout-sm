@@ -32,6 +32,20 @@ features.
   is a reason for it, and the previous major line will then keep receiving critical and high
   severity fixes for 6 months ([SECURITY.md](SECURITY.md#supported-versions)).
 
+### Other validation libraries
+
+The validators are plain functions, so they already work outside express-validator (README use
+cases 15 and 18). The plan is to document and test them with more libraries, the same way as the
+Joi recipe: a short adapter in the README that users copy, tested in CI against the real library
+installed as a development dependency, never a runtime dependency or a separate package.
+
+1. **Zod**: a sync rule with `.refine()` and an async one for `parseAsync()`, with messages that
+   never contain the value.
+2. **Yup** and **Valibot**, if users ask for them in issues.
+
+Each new library is added to `.github/allowed-dependencies.json` only after the maintainer checks
+it on npmjs.com.
+
 ### Security and project health
 
 - **OpenSSF Best Practices silver level**: provide the remaining evidence (continuity of access
