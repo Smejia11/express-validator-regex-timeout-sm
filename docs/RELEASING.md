@@ -26,7 +26,10 @@ this repository, the exact commit and the workflow run.
 
 ## Publishing a version
 
-1. Make sure `main` is green in CI.
+1. Make sure `main` is green in CI, and that there is no open finding above the thresholds of
+   [SECURITY-POLICIES.md](SECURITY-POLICIES.md): no CodeQL alert of medium severity or higher, and
+   no Dependabot alert or Dependency review finding that has not been fixed or declared in the VEX
+   document (`docs/vex.openvex.json`). Check the repository's *Security* tab.
 2. Update `CHANGELOG.md`: rename the `[Unreleased]` section to the new version and today's date,
    following [Semantic Versioning](https://semver.org/):
    - patch (`1.0.1`): bug fixes and security fixes that keep the API;
@@ -51,7 +54,9 @@ this repository, the exact commit and the workflow run.
    - waits for approval in the `Npm` environment;
    - runs `npm publish --provenance --access public`;
    - checks that the registry recorded the provenance attestation for the new version, and fails
-     otherwise.
+     otherwise;
+   - attaches a CycloneDX SBOM (`express-validator-regex-timeout-sm-X.Y.Z.cdx.json`) to the GitHub
+     release (the only job with `contents: write`).
 
 Do not run `npm publish` from your machine: that version would have no provenance. 1.0.0 was
 published that way, which is why it has no attestation.
@@ -63,6 +68,9 @@ published that way, which is why it has no attestation.
   `dist` metadata.
 - In any project that installs the package, `npm audit signatures` verifies the registry
   signatures and provenance attestations.
+- To check who published a version, follow "Verifying who published a release" in
+  [SECURITY.md](../SECURITY.md#verifying-who-published-a-release).
+- The SBOM attached to the GitHub release lists the package and its runtime dependencies.
 
 ## If something goes wrong
 

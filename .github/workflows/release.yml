@@ -106,3 +106,42 @@ jobs:
           done
           echo "::error::No provenance attestation for $NAME@$VERSION after about 10 minutes. Check with: npm view $NAME@$VERSION dist.attestations.url"
           exit 1
+
+  sbom:
+    name: Attach the SBOM to the release
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      # Upload the SBOM as an asset of this release; nothing else is written.
+      contents: write
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.x'
+          package-manager-cache: false
+
+      # CycloneDX SBOM of the published package and its runtime dependencies (none today),
+      # generated from package-lock.json without installing anything. The file name carries
+      # the version, so each asset is tied to its release.
+      - name: Generate and upload the SBOM
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          NAME="$(node -p "require('./package.json').name")"
+          VERSION="$(node -p "require('./package.json').version")"
+          if [ "$TAG" != "v$VERSION" ]; then
+            echo "::error::Release tag $TAG does not match package.json version v$VERSION"
+            exit 1
+          fi
+          FILE="$NAME-$VERSION.cdx.json"
+          npm sbom --sbom-format cyclonedx --omit dev --package-lock-only > "$FILE"
+          node -e 'const s = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")); if (s.bomFormat !== "CycloneDX") process.exit(1);' "$FILE"
+          gh release upload "$TAG" "$FILE" --clobber --repo "$GITHUB_REPOSITORY"

@@ -5,6 +5,7 @@ the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 - **Bugs and feature requests:** open a [GitHub issue](https://github.com/Smejia11/express-validator-regex-timeout-sm/issues).
 - **Security vulnerabilities:** do **not** open an issue; follow [SECURITY.md](SECURITY.md).
+- **Roles, access and how to become a maintainer:** see [GOVERNANCE.md](GOVERNANCE.md).
 
 ## Development setup
 
@@ -32,7 +33,8 @@ The repository's `.npmrc` sets `ignore-scripts=true`, so dependencies never run 
 1. **No runtime dependencies.** The package has zero runtime dependencies and must stay that way.
    Development dependencies need a good reason and are reviewed like code.
 2. **Tests are required.** Every bug fix comes with a test that fails without the fix, and every
-   new feature comes with tests. Keep tests deterministic (no real network, generous timing margins).
+   new feature or other significant change to the published code adds or updates tests in the
+   automated test suite. Keep tests deterministic (no real network, generous timing margins).
 3. **Keep the secure defaults.** Do not weaken defaults (timeout, `maxLength`, full match, type
    checks, fail-closed behaviour) without discussing it in an issue first.
 4. **Never leak input.** Error messages and hook information must not contain user input.

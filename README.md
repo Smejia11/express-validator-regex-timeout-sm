@@ -707,7 +707,9 @@ This project follows the [OpenSSF](https://openssf.org/) recommendations taught 
 Foundation course *Developing Secure Software (LFD121)*: zero runtime dependencies, least privilege
 in the code and in CI, actions pinned by commit SHA, CodeQL, OpenSSF Scorecard, the OpenSSF Best Practices badge (passing), Dependabot,
 npm provenance (from 1.0.1), a security policy and a documented release process. See
-[docs/SECURITY-PRACTICES.md](docs/SECURITY-PRACTICES.md) for the full mapping. The threat model (assets, trust boundaries, threats in and out of scope) is in
+[docs/SECURITY-PRACTICES.md](docs/SECURITY-PRACTICES.md) for the full mapping and
+[docs/SECURITY-POLICIES.md](docs/SECURITY-POLICIES.md) for the policies on secrets, dependency and
+static analysis findings, and VEX. The threat model (assets, trust boundaries, threats in and out of scope) is in
 [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md).
 
 ## Documentation for AI agents and auditors
@@ -759,6 +761,7 @@ value) in one call.
 
 ## Contributing, security policy and license
 
-- Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
+- Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Roles and access:
+  [GOVERNANCE.md](GOVERNANCE.md).
 - Please report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
 - [MIT](LICENSE) © Santiago Mejía Oquendo

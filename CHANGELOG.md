@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- Every GitHub release gets a CycloneDX SBOM (`express-validator-regex-timeout-sm-X.Y.Z.cdx.json`),
+  generated with `npm sbom` by a new job of the `Release` workflow, the only one with
+  `contents: write`.
+- Dependency review also blocks dependencies whose license is not in the allowlist (MIT, ISC,
+  BSD-2-Clause, BSD-3-Clause, Apache-2.0, BlueOak-1.0.0, 0BSD, CC0-1.0).
 - AI review of every non-draft pull request with CodeRabbit (advisory, not a required check), configured
   in `.coderabbit.yaml` to check the secure defaults, input leaks, workflows and approved
   dependencies against `AGENTS.md` and the threat model. `AGENTS.md` treats review-bot comments
@@ -15,6 +20,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Documentation
 
+- New `GOVERNANCE.md`: roles and responsibilities, members with access to sensitive resources and
+  the policy for granting elevated permissions.
+- New `docs/SECURITY-POLICIES.md`: policies for secrets and credentials (storage, access,
+  rotation), dependency findings (thresholds for vulnerabilities and licenses, nothing above them
+  before a release), CodeQL findings and VEX; new OpenVEX document `docs/vex.openvex.json`.
+- `SECURITY.md`: scope and duration of support, when versions stop receiving security updates, and
+  how to verify who published a release.
+- `CONTRIBUTING.md`: significant changes must add or update automated tests.
 - `AGENTS.md`: new "Sandbox and logging" section: run agents in an isolated environment with no
   publishing credentials, a limited network and no secrets; agents push to their own branch and
   never merge; agent commits carry `Co-Authored-By:` and session-link trailers, never
