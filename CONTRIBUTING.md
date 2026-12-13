@@ -40,7 +40,11 @@ The repository's `.npmrc` sets `ignore-scripts=true`, so dependencies never run 
 4. **Never leak input.** Error messages and hook information must not contain user input.
 5. **Keep everything in sync:** update the TypeScript types (`lib/index.d.ts`), the README and
    `CHANGELOG.md` (under `[Unreleased]`) together with the code.
-6. **Lint must pass** (`npm run lint`) and the code must not use `eval`, `new Function` or similar.
+6. **License header.** Every new source file starts with the SPDX header used in the other files:
+   `// SPDX-FileCopyrightText: 2026 Santiago Mejía Oquendo` and `// SPDX-License-Identifier: MIT`
+   (contributions are accepted under the MIT license, see the sign-off below). A test checks it for
+   the published files.
+7. **Lint must pass** (`npm run lint`) and the code must not use `eval`, `new Function` or similar.
 
 ## Commits and pull requests
 

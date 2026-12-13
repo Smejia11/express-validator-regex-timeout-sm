@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Santiago Mejía Oquendo
+// SPDX-License-Identifier: MIT
+
 'use strict';
 
 // End-to-end test with a real HTTP server (node:http, no frameworks): a

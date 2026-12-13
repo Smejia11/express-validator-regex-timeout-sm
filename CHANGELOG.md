@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Documentation
 
+- Every source file starts with an SPDX header (`SPDX-FileCopyrightText` and
+  `SPDX-License-Identifier: MIT`); a package test checks it for the published files in `lib/` and
+  `esm/`. `CONTRIBUTING.md` and `AGENTS.md` ask for it in new files.
 - New `ROADMAP.md`: plans for the next year (including recipes for Zod and other validation
   libraries) and what is not planned.
 - New `docs/ASSURANCE-CASE.md`: why the security requirements are met (threat model, trust

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Santiago Mejía Oquendo
+// SPDX-License-Identifier: MIT
+
 // Type definitions for express-validator-regex-timeout-sm.
 // They do not depend on @types/node or on express-validator's own types.
 

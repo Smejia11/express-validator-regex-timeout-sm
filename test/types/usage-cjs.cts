@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Santiago Mejía Oquendo
+// SPDX-License-Identifier: MIT
+
 // Type tests (compiled with `tsc --noEmit`, never executed).
 import {
   regexTimeout,
