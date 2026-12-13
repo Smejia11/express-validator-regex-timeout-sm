@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Santiago Mejía Oquendo
+// SPDX-License-Identifier: MIT
+
 'use strict';
 
 // Fault injection: replaces node:worker_threads' Worker with a fake one to

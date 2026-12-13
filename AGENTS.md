@@ -59,7 +59,9 @@ npm run test:fuzz    # FUZZ_RUNS_FACTOR=10 for a longer search; FUZZ_SEED=<seed>
 ## Code style
 
 - ESLint (`eslint.config.js`) is the reference; `npm run lint` must pass.
-- Every `.js` file starts with `'use strict';`. CommonJS in `lib/`; `esm/` only re-exports.
+- Every source file (`.js`, `.mjs`, `.ts`, `.mts`, `.cts`) starts with the SPDX header
+  (`// SPDX-FileCopyrightText: 2026 Santiago Mejía Oquendo` and `// SPDX-License-Identifier: MIT`);
+  every `.js` file then has `'use strict';`. CommonJS in `lib/`; `esm/` only re-exports.
 - No `eval`, `new Function` or similar ways of running strings as code.
 - Do not leave a `TODO` in `lib/` or `esm/`, which are published. If one is unavoidable, write it as
   `TODO(security review): <reason>` and list it in the pull request.

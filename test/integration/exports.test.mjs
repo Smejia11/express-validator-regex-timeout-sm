@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Santiago Mejía Oquendo
+// SPDX-License-Identifier: MIT
+
 // Checks the public ESM entry point exactly as consumers load it, and that
 // `import` and `require` share the same implementation (no dual package hazard).
 

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Santiago Mejía Oquendo
+// SPDX-License-Identifier: MIT
+
 'use strict';
 
 // The Joi recipe shown in the README (use case 18). The tests check that the

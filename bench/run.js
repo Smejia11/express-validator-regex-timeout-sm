@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Santiago Mejía Oquendo
+// SPDX-License-Identifier: MIT
+
 'use strict';
 
 // Benchmark: overhead on normal input and behaviour under a ReDoS attack.

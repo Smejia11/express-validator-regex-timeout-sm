@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Santiago Mejía Oquendo
+// SPDX-License-Identifier: MIT
+
 'use strict';
 
 // Self-contained ESLint flat config (no shareable configs or plugins, so the

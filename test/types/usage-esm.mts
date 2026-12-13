@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Santiago Mejía Oquendo
+// SPDX-License-Identifier: MIT
+
 // Type tests for the ESM entry point (compiled, never executed).
 import {
   regexTimeout,

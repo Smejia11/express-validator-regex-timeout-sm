@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Santiago Mejía Oquendo
+// SPDX-License-Identifier: MIT
+
 'use strict';
 
 // Supply-chain checks on the package that would be published to npm:
@@ -5,6 +8,7 @@
 
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const pkg = require('../../package.json');
@@ -94,6 +98,17 @@ describe('published package', () => {
     ].map((target) => target.replace(/^\.\//, ''));
     for (const target of targets) {
       assert.ok(EXPECTED_FILES.includes(target), target);
+    }
+  });
+
+  it('carries the SPDX license and copyright header in every published code file', () => {
+    const header =
+      '// SPDX-FileCopyrightText: 2026 Santiago Mejía Oquendo\n// SPDX-License-Identifier: MIT\n';
+    const codeFiles = EXPECTED_FILES.filter((file) => /^(lib|esm)\//.test(file));
+    assert.ok(codeFiles.length > 0);
+    for (const file of codeFiles) {
+      const text = fs.readFileSync(path.join(ROOT, file), 'utf8');
+      assert.ok(text.startsWith(header), `${file} must start with the SPDX header`);
     }
   });
 });
