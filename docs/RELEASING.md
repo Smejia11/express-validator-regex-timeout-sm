@@ -43,7 +43,8 @@ this repository, the exact commit and the workflow run.
    git commit -am "chore(release): X.Y.Z"
    ```
 
-   Also update "Version covered" in `docs/THREAT-MODEL.md`, open the pull request and merge it.
+   Also update "Version covered" in `docs/THREAT-MODEL.md` and the version in the Socket badge URL
+   of `README.md` and `README.es.md`, open the pull request and merge it.
 
 4. On GitHub, create a **release** with a new `vX.Y.Z` tag on the merge commit in `main`, with the
    changelog entry as its notes, and publish it.

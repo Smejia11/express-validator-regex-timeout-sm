@@ -5,6 +5,7 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Smejia11/express-validator-regex-timeout-sm/badge)](https://scorecard.dev/viewer/?uri=github.com/Smejia11/express-validator-regex-timeout-sm)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17459/badge)](https://www.bestpractices.dev/projects/17459)
 [![OpenSSF Baseline](https://www.bestpractices.dev/projects/17459/baseline)](https://www.bestpractices.dev/projects/17459/baseline-2)
+[![Socket Badge](https://badge.socket.dev/npm/package/express-validator-regex-timeout-sm/1.0.12)](https://badge.socket.dev/npm/package/express-validator-regex-timeout-sm/1.0.12)
 [![npm](https://img.shields.io/npm/v/express-validator-regex-timeout-sm)](https://www.npmjs.com/package/express-validator-regex-timeout-sm)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
