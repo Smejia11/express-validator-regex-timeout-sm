@@ -2,6 +2,7 @@
 
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17459/badge)](https://www.bestpractices.dev/projects/17459)
 [![OpenSSF Baseline](https://www.bestpractices.dev/projects/17459/baseline)](https://www.bestpractices.dev/projects/17459/baseline-2)
+[![Socket Badge](https://badge.socket.dev/npm/package/express-validator-regex-timeout-sm/1.0.12)](https://badge.socket.dev/npm/package/express-validator-regex-timeout-sm/1.0.12)
 
 **Validación con expresiones regulares protegida contra ReDoS para
 [express-validator](https://express-validator.github.io/).** Ejecuta tus patrones con un límite de

@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Documentation
 
+- Socket badge in `README.md` and `README.es.md`: the supply chain analysis of the published
+  version on socket.dev. `docs/RELEASING.md` asks to update its version on each release.
 - Every source file starts with an SPDX header (`SPDX-FileCopyrightText` and
   `SPDX-License-Identifier: MIT`); a package test checks it for the published files in `lib/` and
   `esm/`. `CONTRIBUTING.md` and `AGENTS.md` ask for it in new files.
